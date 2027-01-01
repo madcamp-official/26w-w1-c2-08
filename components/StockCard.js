@@ -67,26 +67,27 @@ export default function StockCard({ stock, onWork, onGoodsType, onDeleted }) {
 // 시리즈 상세의 재고 한 줄. 왼쪽에 사진, 그 옆에 매장과 남은 수량이 나온다. 사진을 누르면 크게 보인다.
 export function StockRow({ stock, onDeleted }) {
   return (
-    <li className="flex gap-4 border-b border-mute p-4 last:border-0 sm:gap-5 sm:p-5">
+    <li className="flex gap-3.5 border-b border-mute px-4 py-3 last:border-0 sm:px-5">
       {stock.photo_url ? (
         <PhotoViewer
           url={stock.photo_url}
           alt={`${stock.shop_name} 진열대 사진`}
-          className="size-26 self-start rounded-xl sm:size-30"
+          className="size-18 self-start rounded-xl"
           imageClassName={`size-full object-cover ${isOld(stock) ? "opacity-50 grayscale" : ""}`}
-          iconClassName="right-1.5 bottom-1.5 size-7"
+          iconClassName="right-1 bottom-1 size-6"
         />
       ) : (
-        <span className="flex size-26 shrink-0 items-center justify-center rounded-xl bg-mute text-sm text-sub sm:size-30">사진 없음</span>
+        <span className="flex size-18 shrink-0 items-center justify-center rounded-xl bg-mute text-xs text-sub">사진 없음</span>
       )}
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-x-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="text-sm text-sub">{stock.region}</p>
-          <h3 className="text-[19px] leading-[27px] font-semibold wrap-anywhere">{stock.shop_name}</h3>
-          <p className={`mt-1.5 w-fit rounded-lg px-2.5 py-0.5 font-title text-[22px] leading-7 text-white ${amountColor(stock)}`}>
-            {stockText(stock)}
+          <h3 className="leading-6 font-semibold wrap-anywhere">
+            {stock.shop_name} <span className="text-sm font-normal text-sub">{stock.region}</span>
+          </h3>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
+            <span className={`rounded-md px-2 font-semibold text-white ${amountColor(stock)}`}>{stockText(stock)}</span>
+            <span className={seenColor(stock)}>{seenText(stock)}</span>
           </p>
-          <p className={`mt-1.5 text-sm ${seenColor(stock)}`}>{seenText(stock)}</p>
         </div>
         <StockActions stock={stock} onDeleted={onDeleted} />
       </div>
