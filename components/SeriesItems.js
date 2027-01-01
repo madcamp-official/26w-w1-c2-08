@@ -2,9 +2,11 @@
 
 import { useRef, useState } from "react";
 import ItemPicture from "@/components/ItemPicture";
+import { FullPhoto } from "@/components/PhotoViewer";
 import { useSession } from "@/components/Session";
 import { photoBoxClass, pressableBoxClass } from "@/components/ui";
 import { request } from "@/lib/client";
+import { seriesPhotoUrl } from "@/lib/photo";
 
 // 시리즈 상세의 구성품: 완성률, 보유 버튼, 위시 하트
 export default function SeriesItems({ items, goodsType }) {
@@ -12,6 +14,7 @@ export default function SeriesItems({ items, goodsType }) {
 
   // 방금 눌러서 아직 서버에 저장되지 않은 표시. 예: { 14: { owned: true, wished: false } }
   const [changed, setChanged] = useState({});
+  const [viewing, setViewing] = useState(null); // 크게 보고 있는 구성품
   const [saving, setSaving] = useState(0); // 저장 중인 개수
   const queue = useRef(Promise.resolve());
 
@@ -127,10 +130,28 @@ export default function SeriesItems({ items, goodsType }) {
                   </span>
                 </button>
               )}
+              {/* 올린 사진이 있으면 사진 오른쪽 아래의 버튼으로 크게 본다. 바깥 상자는 사진과 같은 크기이고, 버튼만 눌린다. */}
+              {item.photo_path && (
+                <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-square items-end justify-end">
+                  <button
+                    type="button"
+                    aria-label={`${item.name} 사진 크게 보기`}
+                    onClick={() => setViewing(item)}
+                    className="pointer-events-auto flex size-9 cursor-pointer items-center justify-center text-ink"
+                  >
+                    <span className="flex size-6 items-center justify-center rounded-full bg-white/90">
+                      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M3 10V3h7M3 3l7.5 7.5M21 14v7h-7M21 21l-7.5-7.5" />
+                      </svg>
+                    </span>
+                  </button>
+                </div>
+              )}
             </li>
           );
         })}
       </ul>
+      {viewing && <FullPhoto url={seriesPhotoUrl(viewing.photo_path)} alt={`${viewing.name} 사진`} onClose={() => setViewing(null)} />}
     </section>
   );
 }

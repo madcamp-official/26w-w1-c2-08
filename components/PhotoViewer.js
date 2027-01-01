@@ -23,7 +23,7 @@ export default function PhotoViewer({ url, alt }) {
 }
 
 // 사진 전체 보기. 사진이나 주변을 누르거나, x 버튼이나 Esc 키를 누르면 닫힌다.
-function FullPhoto({ url, alt, onClose }) {
+export function FullPhoto({ url, alt, onClose }) {
   const dialog = useRef(null);
   useEffect(() => {
     const element = dialog.current;
