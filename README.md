@@ -157,16 +157,65 @@ flowchart TD
 
 | 테이블명 | 설명 |
 |---|---|
-|  |  |
-|  |  |
+| profiles | 닉네임과 수집함 공개 여부. 이메일과 비밀번호는 Supabase Auth가 따로 관리한다 |
+| works | 작품 이름과 분류(애니/만화/게임/기타) |
+| series | 굿즈 시리즈의 이름, 종류, 1개 가격 |
+| items | 시리즈에 들어 있는 구성품 |
+| user_items | 사용자가 구성품에 한 보유·위시 표시 |
+| favorite_works | 사용자가 내 작품에 직접 추가한 작품 |
+| stock_reports | 매장 재고 정보(지역, 매장, 수량, 본 날, 사진) |
+| reviews | 구매 후기(글, 사진, 산 곳, 산 날짜, 공개 여부) |
+| review_items | 후기에서 고른 구성품 |
 
 ### 주요 테이블 스키마
 
+```mermaid
+erDiagram
+  works ||--o{ series : "작품의 시리즈"
+  series ||--|{ items : "시리즈의 구성품"
+  profiles ||--o{ user_items : "보유·위시"
+  items ||--o{ user_items : "표시된 구성품"
+  profiles ||--o{ favorite_works : "내 작품"
+  works ||--o{ favorite_works : "추가된 작품"
+  profiles ||--o{ stock_reports : "올린 재고"
+  series ||--o{ stock_reports : "시리즈의 재고"
+  profiles ||--o{ reviews : "쓴 후기"
+  series ||--o{ reviews : "시리즈의 후기"
+  reviews ||--o{ review_items : "후기에서 고른 것"
+  items ||--o{ review_items : "산 구성품"
+```
+
 ```sql
 -- 예시
-CREATE TABLE users (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  ...
+Ccreate table works (
+  id bigint generated always as identity primary key,
+  name text not null,
+  name_key text generated always as (...) stored unique,  -- 띄어쓰기와 대소문자를 없앤 비교용 이름
+  types text[] not null                                   -- 애니, 만화, 게임, 기타 중 하나 이상
+);
+
+create table series (
+  id bigint generated always as identity primary key,
+  work_id bigint not null references works (id),
+  name text not null,
+  goods_type text not null,
+  price integer check (price >= 0),                       -- 비워둘 수 있음
+  currency text not null default '원' check (currency in ('원', '엔')),
+  created_by uuid references profiles (id) on delete set null
+);
+
+create table items (
+  id bigint generated always as identity primary key,
+  series_id bigint not null references series (id) on delete cascade,
+  name text not null,
+  unique (series_id, name)
+);
+
+create table user_items (
+  user_id uuid not null references profiles (id) on delete cascade,
+  item_id bigint not null references items (id),
+  status text not null check (status in ('owned', 'wish')),
+  primary key (user_id, item_id)                          -- 구성품 하나에 표시는 하나
 );
 ```
 
