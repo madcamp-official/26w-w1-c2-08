@@ -253,16 +253,23 @@ create table user_items (
 
 ### 실행 방법
 
+Node.js와 Supabase 프로젝트가 필요하다.
+
+1. Supabase의 SQL Editor에서 `supabase` 폴더의 파일을 `schema.sql`, `seed.sql`, `reviews-and-photos.sql` 순서로 한 번씩 실행한다. `seed.sql`은 연습용 예시 데이터라 건너뛰어도 된다.
+2. 아래 명령을 실행한다.
+
 ```bash
-# 환경 설정
-cp .env.example .env
+# 환경 설정: 만든 파일에 Supabase 주소와 Publishable key를 적는다
+cp .env.example .env.local
 
 # 의존성 설치
-npm install   # 또는 pip install -r requirements.txt 등
+npm install
 
 # 실행
 npm run dev
 ```
+
+3. http://localhost:3000/stock 에 접속한다.
 
 ### 기술 스택
 
