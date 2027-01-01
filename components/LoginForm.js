@@ -112,6 +112,12 @@ export default function LoginForm() {
     setMessage("");
   }
 
+  // 칸이 비면 눈 버튼도 사라지므로, 다음에 적는 비밀번호는 다시 가린다.
+  function changePassword(value) {
+    setPassword(value);
+    if (!value) setShowPassword(false);
+  }
+
   return (
     <form onSubmit={submit} noValidate className="mt-8 space-y-5 rounded-2xl bg-white p-5">
       <Choices
@@ -137,14 +143,14 @@ export default function LoginForm() {
           type={showPassword ? "text" : "password"}
           autoComplete={mode === "join" ? "new-password" : "current-password"}
           value={password}
-          onChange={setPassword}
+          onChange={changePassword}
         >
           <button
             type="button"
             aria-label="비밀번호 보기"
             aria-pressed={showPassword}
             onClick={() => setShowPassword(!showPassword)}
-            className={iconButtonClass}
+            className={`${iconButtonClass} ${password ? "" : "invisible"}`}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
