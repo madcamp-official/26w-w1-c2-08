@@ -120,10 +120,10 @@ export default function SeriesItems({ items, goodsType }) {
                   aria-pressed={isWished(item)}
                   aria-label={`${item.name} 위시`}
                   onClick={() => toggleWish(item)}
-                  className="absolute top-0 right-0 flex size-9 cursor-pointer items-center justify-center text-pink"
+                  className="group/heart absolute top-0 right-0 flex size-9 cursor-pointer items-center justify-center text-pink"
                 >
-                  {/* 어두운 사진 위에서도 하트가 잘 보이게 흰 동그라미를 깐다. */}
-                  <span className="flex size-6.5 items-center justify-center rounded-full bg-white/90">
+                  {/* 어두운 사진 위에서도 하트가 잘 보이게 흰 동그라미를 깐다. 마우스를 대면 분홍으로 차고, 누르는 동안 작아진다. */}
+                  <span className="flex size-6.5 items-center justify-center rounded-full bg-white/90 transition group-hover/heart:bg-[#ffc9d4] group-active/heart:scale-85 group-active/heart:bg-[#ffc9d4]">
                     <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4.5" fill={isWished(item) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round">
                       <path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z" />
                     </svg>
@@ -137,7 +137,7 @@ export default function SeriesItems({ items, goodsType }) {
                     type="button"
                     aria-label={`${item.name} 사진 크게 보기`}
                     onClick={() => setViewing(item)}
-                    className="pointer-events-auto flex size-9 cursor-pointer items-center justify-center text-ink"
+                    className="group/expand pointer-events-auto flex size-9 cursor-pointer items-center justify-center text-ink"
                   >
                     <ExpandIcon className="size-6" />
                   </button>
