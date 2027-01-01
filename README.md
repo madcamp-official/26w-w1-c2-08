@@ -82,7 +82,7 @@
 
 **보유, 완성률, 위시, 내 작품**
 - 완성률은 보유한 종류 수 ÷ 전체 종류 수로 계산한다.
-- 위시는 보유하지 않은 구성품에만 할 수 있고, 보유로 표시하면 자동으로 사라진다.
+- 보유와 위시는 따로 표시한다. 보유로 표시해도 위시는 사라지지 않는다.
 - 내 작품에는 굿즈를 보유했거나 위시에 담았거나 직접 시리즈를 등록한 작품이 자동으로 들어간다.
 
 **매장 재고**
@@ -215,7 +215,8 @@ create table user_items (
   user_id uuid not null references profiles (id) on delete cascade,
   item_id bigint not null references items (id),
   status text not null check (status in ('owned', 'wish')),
-  primary key (user_id, item_id)                          -- 구성품 하나에 표시는 하나
+  wished boolean not null default false,                  -- 하트. 보유해도 남는다
+  primary key (user_id, item_id)                          -- 구성품 하나에 한 줄
 );
 ```
 
@@ -255,7 +256,7 @@ create table user_items (
 
 Node.js와 Supabase 프로젝트가 필요하다.
 
-1. Supabase의 SQL Editor에서 `supabase` 폴더의 파일을 `schema.sql`, `seed.sql`, `reviews-and-photos.sql` 순서로 한 번씩 실행한다. `seed.sql`은 연습용 예시 데이터라 건너뛰어도 된다.
+1. Supabase의 SQL Editor에서 `supabase` 폴더의 파일을 `schema.sql`, `seed.sql`, `reviews-and-photos.sql`, `keep-wish.sql` 순서로 한 번씩 실행한다. `seed.sql`은 연습용 예시 데이터라 건너뛰어도 된다.
 2. 아래 명령을 실행한다.
 
 ```bash
