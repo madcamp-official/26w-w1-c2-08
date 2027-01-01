@@ -1,10 +1,13 @@
 "use client";
 
+import { useRef } from "react";
+
 // 여러 화면에서 함께 쓰는 버튼과 입력칸. 색은 app/globals.css와 시리즈 목록 화면을 따른다.
 const BUTTON = "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-[#1b2036] px-5 font-bold disabled:cursor-default disabled:opacity-40";
 export const buttonClass = `${BUTTON} bg-white`;
 export const mainButtonClass = `${BUTTON} bg-[#1b2036] text-white`;
 export const inputClass = "min-h-11 w-full min-w-0 rounded-xl border border-[#535B73]/70 bg-white px-3";
+export const iconButtonClass = "flex w-11 cursor-pointer items-center justify-center text-[#535B73]";
 
 // 이름이 붙은 입력칸. 안에 버튼이 여러 개면 group을 준다.
 export function Field({ label, hint, group = false, children }) {
@@ -16,6 +19,43 @@ export function Field({ label, hint, group = false, children }) {
       {children}
       {hint && <span className="mt-1.5 block text-sm text-[#535B73]">{hint}</span>}
     </Tag>
+  );
+}
+
+// 글자를 쓰는 칸. 적은 내용을 한 번에 지우는 x 버튼이 오른쪽 위에 있다.
+// as="textarea"면 여러 줄을 쓴다. children은 x 왼쪽에 놓을 버튼이고, className은 칸 전체의 너비와 여백이다.
+export function ClearableInput({ as: Tag = "input", label, value, onChange, children, className = "", ...inputProps }) {
+  const input = useRef(null);
+  function clear() {
+    onChange("");
+    input.current.focus();
+  }
+  // 브라우저가 따로 넣는 지우기, 보기 버튼은 숨긴다.
+  const hideBuiltIn = "[&::-ms-clear]:hidden [&::-ms-reveal]:hidden [&::-webkit-search-cancel-button]:hidden";
+  return (
+    <span className={`relative block ${className}`}>
+      <Tag
+        {...inputProps}
+        ref={input}
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={`${inputClass} block ${Tag === "textarea" ? "py-2" : ""} ${children ? "pr-22" : "pr-11"} ${hideBuiltIn}`}
+      />
+      <span className="absolute top-0 right-0 flex h-11">
+        {children}
+        <button
+          type="button"
+          aria-label={`${label} 지우기`}
+          onClick={clear}
+          className={`${iconButtonClass} ${value ? "" : "invisible"}`}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </span>
+    </span>
   );
 }
 
@@ -43,13 +83,13 @@ export function Choices({ options, selected, onPick }) {
 // 남은 개수 칸. 숫자만 남긴다.
 export function CountInput({ value, onChange }) {
   return (
-    <input
+    <ClearableInput
+      label="남은 개수"
       inputMode="numeric"
-      aria-label="남은 개수"
       placeholder="개수"
       value={value}
-      onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 3))}
-      className={`${inputClass} mt-2 max-w-32`}
+      onChange={(text) => onChange(text.replace(/\D/g, "").slice(0, 3))}
+      className="mt-2 max-w-32"
     />
   );
 }

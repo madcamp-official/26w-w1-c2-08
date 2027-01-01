@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useSession } from "@/components/Session";
-import { Choices, Field, inputClass, mainButtonClass } from "@/components/ui";
+import { Choices, ClearableInput, Field, iconButtonClass, mainButtonClass } from "@/components/ui";
 import { getBrowserSupabase } from "@/lib/supabase-browser";
 
 // Supabase가 보내는 오류 이름을 사용자가 이해할 안내로 바꾼다.
@@ -17,8 +17,6 @@ const ERRORS = {
   over_email_send_rate_limit: "확인 메일을 너무 많이 보냈어요. 잠시 뒤 다시 해 주세요.",
 };
 
-const iconButtonClass = "flex w-11 cursor-pointer items-center justify-center text-[#535B73]";
-
 // 잘못 적은 칸이 있으면 안내를, 없으면 빈 글자를 돌려준다.
 function findMistake(mode, { nickname, email, password }) {
   if (mode === "join" && !nickname.trim()) return "닉네임을 적어 주세요.";
@@ -27,46 +25,12 @@ function findMistake(mode, { nickname, email, password }) {
   return "";
 }
 
-// 적은 내용을 한 번에 지우는 x 버튼이 있는 입력칸. children은 x 왼쪽에 놓을 버튼이다.
-function ClearableInput({ label, value, onChange, children, ...inputProps }) {
-  const input = useRef(null);
-  function clear() {
-    onChange("");
-    input.current.focus();
-  }
-  return (
-    <span className="relative block">
-      {/* Edge가 따로 넣는 지우기, 보기 버튼은 숨긴다. */}
-      <input
-        {...inputProps}
-        ref={input}
-        aria-label={label}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={`${inputClass} ${children ? "pr-22" : "pr-11"} [&::-ms-clear]:hidden [&::-ms-reveal]:hidden`}
-      />
-      <span className="absolute inset-y-0 right-0 flex">
-        {children}
-        <button
-          type="button"
-          aria-label={`${label} 지우기`}
-          onClick={clear}
-          className={`${iconButtonClass} ${value ? "" : "invisible"}`}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
-      </span>
-    </span>
-  );
-}
-
 export default function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { notify } = useSession();
   const [mode, setMode] = useState("login");
+  const [nickname, setNickname] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -75,8 +39,6 @@ export default function LoginForm() {
 
   async function submit(e) {
     e.preventDefault();
-    const form = e.currentTarget;
-    const nickname = new FormData(form).get("nickname") ?? "";
     const mistake = findMistake(mode, { nickname, email, password });
     setMessage(mistake);
     if (mistake) return;
@@ -91,7 +53,7 @@ export default function LoginForm() {
       if (error) return setMessage(ERRORS[error.code] ?? "잠시 뒤 다시 시도해 주세요.");
       if (!data.session) return setMessage("메일로 확인 링크를 보냈어요. 링크를 누르면 가입이 끝나요.");
 
-      form.reset();
+      setNickname("");
       setEmail("");
       setPassword("");
       setShowPassword(false);
@@ -130,7 +92,7 @@ export default function LoginForm() {
       />
       {mode === "join" && (
         <Field label="닉네임" hint="다른 사람에게 보이는 이름이에요.">
-          <input name="nickname" maxLength={20} autoComplete="nickname" className={inputClass} />
+          <ClearableInput label="닉네임" name="nickname" maxLength={20} autoComplete="nickname" value={nickname} onChange={setNickname} />
         </Field>
       )}
       <Field label="이메일">

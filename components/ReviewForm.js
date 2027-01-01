@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { buttonClass, Choices, CountInput, Field, inputClass, mainButtonClass, PhotoInput } from "@/components/ui";
+import { buttonClass, Choices, ClearableInput, CountInput, Field, inputClass, mainButtonClass, PhotoInput } from "@/components/ui";
 import { request } from "@/lib/client";
 import { daysAgo, REGIONS, today } from "@/lib/format";
 import { discardPhoto, uploadPhoto } from "@/lib/photo";
@@ -97,13 +97,14 @@ export default function ReviewForm({ series, old, onSaved, onClose }) {
       </Field>
       <PhotoInput label="굿즈 사진" photo={photo} savedUrl={old?.photo_url} onPick={setPhoto} hint="사진에 담긴 위치 정보는 지우고 올려요." />
       <Field label="후기">
-        <textarea
+        <ClearableInput
+          as="textarea"
+          label="후기"
           rows={4}
           maxLength={500}
           value={values.body}
-          onChange={(e) => change({ body: e.target.value })}
+          onChange={(body) => change({ body })}
           placeholder="실물은 어땠나요?"
-          className={`${inputClass} py-2`}
         />
       </Field>
       <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
@@ -115,12 +116,12 @@ export default function ReviewForm({ series, old, onSaved, onClose }) {
           </select>
         </Field>
         <Field label="산 곳 (비워도 돼요)">
-          <input
+          <ClearableInput
+            label="산 곳"
             value={values.shopName}
-            onChange={(e) => change({ shopName: e.target.value })}
+            onChange={(shopName) => change({ shopName })}
             maxLength={40}
             placeholder="예: 별별 굿즈샵"
-            className={inputClass}
           />
         </Field>
       </div>
