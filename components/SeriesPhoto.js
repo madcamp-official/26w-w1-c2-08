@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import PhotoViewer from "@/components/PhotoViewer";
 import { useSession } from "@/components/Session";
 import { buttonClass, mainButtonClass, PhotoInput } from "@/components/ui";
 import { request } from "@/lib/client";
@@ -30,23 +31,29 @@ export default function SeriesPhoto({ series, canEdit, onSaved }) {
     }
   }
 
-  if (!canEdit) {
-    // eslint-disable-next-line @next/next/no-img-element -- 올릴 때 이미 줄인 사진이다.
-    return savedUrl ? <img src={savedUrl} alt={`${series.name} 사진`} className="w-full rounded-2xl" /> : null;
-  }
   return (
-    <div className="rounded-2xl bg-white p-5">
-      <PhotoInput label="도감 사진" photo={photo} savedUrl={savedUrl} onPick={setPhoto} hint="이 시리즈를 등록한 사람만 바꿀 수 있어요." />
-      {photo && (
-        <div className="mt-4 flex gap-2">
-          <button onClick={save} disabled={busy} className={mainButtonClass}>
-            {busy ? "올리는 중" : "사진 저장"}
-          </button>
-          <button onClick={() => setPhoto(null)} className={buttonClass}>
-            취소
-          </button>
+    <>
+      {savedUrl && <PhotoViewer url={savedUrl} alt={`${series.name} 사진`} />}
+      {canEdit && (
+        <div className="rounded-2xl bg-white p-5">
+          <PhotoInput
+            label={savedUrl ? "도감 사진 바꾸기" : "도감 사진 올리기"}
+            photo={photo}
+            onPick={setPhoto}
+            hint="이 시리즈를 등록한 사람만 바꿀 수 있어요."
+          />
+          {photo && (
+            <div className="mt-4 flex gap-2">
+              <button onClick={save} disabled={busy} className={mainButtonClass}>
+                {busy ? "올리는 중" : "사진 저장"}
+              </button>
+              <button onClick={() => setPhoto(null)} className={buttonClass}>
+                취소
+              </button>
+            </div>
+          )}
         </div>
       )}
-    </div>
+    </>
   );
 }

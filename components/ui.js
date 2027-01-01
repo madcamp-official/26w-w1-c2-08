@@ -17,6 +17,11 @@ export const linkCardClass =
   "relative isolate ring-ink transition-shadow hover:ring-2 has-[h2_a:focus-visible]:ring-2";
 export const cardLinkClass = "outline-none after:absolute after:inset-0";
 
+// 사진 칸의 테두리. 평소에는 얇은 흰색 선이고, 누를 수 있는 칸에는 pressableBoxClass도 줘서
+// 마우스를 대거나 손가락으로 누르는 동안 검정 선으로 바뀌게 한다. 꾹 눌렀을 때 사진 저장 메뉴가 뜨는 것도 막는다.
+export const photoBoxClass = "ring-2 ring-white";
+export const pressableBoxClass = "transition-shadow select-none [-webkit-touch-callout:none] hover:ring-ink active:ring-ink [&_img]:pointer-events-none";
+
 // 작품과 굿즈 종류 태그. 작품은 둥글게(round), 종류는 네모나게 그린다. onClick을 주면 눌리는 버튼이 된다.
 export function Tag({ round = false, onClick, children }) {
   const style = `border border-track bg-bg px-3 py-0.5 text-sm leading-6 font-medium ${round ? "rounded-full" : "rounded-md"}`;

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import ItemPicture from "@/components/ItemPicture";
 import { useSession } from "@/components/Session";
+import { photoBoxClass, pressableBoxClass } from "@/components/ui";
 import { request } from "@/lib/client";
 
 // 시리즈 상세의 구성품: 완성률, 보유 버튼, 위시 하트
@@ -102,7 +103,7 @@ export default function SeriesItems({ items, goodsType }) {
             </>
           );
           return (
-            <li key={item.id} className="relative">
+            <li key={item.id} className={`relative rounded-xl ${photoBoxClass} ${user ? pressableBoxClass : ""}`}>
               {user ? (
                 <button type="button" aria-pressed={isOwned(item)} onClick={() => toggleOwned(item)} className={`${tileClass} cursor-pointer`}>
                   {content}
