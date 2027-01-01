@@ -21,7 +21,7 @@ export default function PhotoViewer({
         className={`relative block shrink-0 cursor-zoom-in overflow-hidden ${className} ${photoBoxClass} ${pressableBoxClass}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- 올릴 때 이미 줄인 사진이다. */}
-        <img src={url} alt={alt} loading="lazy" className={imageClassName} />
+        <img src={url} alt={alt} className={imageClassName} />
         <ExpandIcon className={`absolute ${iconClassName}`} />
       </button>
       {open && <FullPhoto url={url} alt={alt} onClose={() => setOpen(false)} />}
