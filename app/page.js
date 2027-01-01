@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { cardLinkClass, linkCardClass } from "@/components/ui";
+import { cardLinkClass, linkCardClass, buttonClass } from "@/components/ui";
 import { seriesPhotoUrl } from "@/lib/photo";
 
 export default function Home() {
@@ -23,8 +23,15 @@ export default function Home() {
 
   return (
     <main className="mx-auto w-full max-w-5xl px-5 py-10">
-      <h1 className="text-3xl font-bold">최애도감</h1>
-      <p className="mt-2 text-[#535B73]">도감에 등록된 시리즈</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold">최애도감</h1>
+          <p className="mt-2 text-[#535B73]">도감에 등록된 시리즈</p>
+        </div>
+        <Link href="/series/new" className={buttonClass}>
+          시리즈 등록
+        </Link>
+      </div>
 
       {failed && <p className="mt-8">시리즈를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p>}
       {!failed && series === null && <p className="mt-8">불러오는 중이에요.</p>}
