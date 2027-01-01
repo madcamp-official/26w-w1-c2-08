@@ -1,0 +1,186 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { useSession } from "@/components/Session";
+import { buttonClass, Choices, CountInput, Field, inputClass, mainButtonClass, PhotoInput } from "@/components/ui";
+import { request, useData } from "@/lib/client";
+import { REGIONS, seenText, stockText, today, yesterday } from "@/lib/format";
+import { discardPhoto, uploadPhoto } from "@/lib/photo";
+
+export function NewStock() {
+  const router = useRouter();
+  const seriesId = useSearchParams().get("series") ?? "";
+  // Next.js는 떠난 화면의 입력 내용을 남겨 둔다. key를 바꿔서 새로 들어올 때마다 빈 칸으로 시작한다.
+  return <StockForm key={router.bfcacheId} seriesId={seriesId} />;
+}
+
+export function EditStock({ id }) {
+  const { data, error } = useData(`/api/stock/${id}`);
+  if (!data) return <p className="mt-8">{error ?? "불러오는 중이에요."}</p>;
+  return <StockForm old={data.stock} />;
+}
+
+// 전에 올린 재고를 입력칸의 값으로 바꾼다.
+function fromOld(old) {
+  return {
+    seriesId: String(old.series_id),
+    region: old.region,
+    shopName: old.shop_name,
+    amount: old.quantity !== null ? "count" : (old.level ?? ""),
+    count: String(old.quantity ?? ""),
+    day: "other",
+    otherDate: old.seen_on,
+  };
+}
+
+// old가 있으면 수정, 없으면 새로 올리기
+function StockForm({ old, seriesId = "" }) {
+  const router = useRouter();
+  const { notify } = useSession();
+  const { data, error } = useData("/api/series");
+  const [values, setValues] = useState(
+    old ? fromOld(old) : { seriesId, region: REGIONS[0], shopName: "", amount: "", count: "", day: "today", otherDate: "" }
+  );
+  const [photo, setPhoto] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const change = (changed) => setValues({ ...values, ...changed });
+
+  if (!data) return <p className="mt-8">{error ?? "불러오는 중이에요."}</p>;
+
+  const series = data.series.find((s) => String(s.id) === values.seriesId);
+  const seenOn = { today: today(), yesterday: yesterday(), other: values.otherDate }[values.day];
+  const quantity = values.amount === "count" && values.count ? Number(values.count) : null;
+  const level = values.amount && values.amount !== "count" ? values.amount : null;
+  const hasPhoto = Boolean(photo || old?.photo_path);
+
+  // 아직 올릴 수 없는 이유. 없으면 빈 글자다.
+  let missing = "";
+  if (!series) missing = "시리즈를 골라 주세요.";
+  else if (!values.shopName.trim()) missing = "매장 이름을 적어 주세요.";
+  else if (values.amount === "count" && quantity === null) missing = "남은 개수를 적어 주세요.";
+  else if (quantity === null && !level && !hasPhoto) missing = "수량과 사진 중 하나는 필요해요.";
+  else if (!seenOn) missing = "본 날짜를 골라 주세요.";
+  else if (seenOn > today()) missing = "미래 날짜는 고를 수 없어요.";
+
+  async function save(e) {
+    e.preventDefault();
+    setBusy(true);
+    let uploaded = null;
+    try {
+      if (photo) uploaded = await uploadPhoto("stock-photos", photo.file);
+      await request(old ? `/api/stock/${old.id}` : "/api/stock", old ? "PUT" : "POST", {
+        series_id: series.id,
+        region: values.region,
+        shop_name: values.shopName,
+        quantity,
+        level,
+        seen_on: seenOn,
+        photo_path: uploaded ?? old?.photo_path ?? null,
+      });
+      notify(old ? "재고를 고쳤어요." : "재고를 올렸어요.");
+      leave();
+    } catch (error) {
+      if (uploaded) await discardPhoto("stock-photos", uploaded);
+      notify(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function leave() {
+    router.push(seriesId ? `/series/${seriesId}` : "/stock");
+  }
+
+  return (
+    <form onSubmit={save} className="mt-8 space-y-6 rounded-2xl bg-white p-5">
+      <Field label="시리즈" hint="찾는 시리즈가 없으면 도감에 먼저 등록해 주세요.">
+        <select value={values.seriesId} onChange={(e) => change({ seriesId: e.target.value })} className={inputClass}>
+          <option value="">시리즈 고르기</option>
+          {data.series.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.works.name} {s.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
+        <Field label="지역">
+          <select value={values.region} onChange={(e) => change({ region: e.target.value })} className={inputClass}>
+            {[...new Set([...REGIONS, values.region])].map((region) => (
+              <option key={region}>{region}</option>
+            ))}
+          </select>
+        </Field>
+        <Field label="매장 이름">
+          <input
+            value={values.shopName}
+            onChange={(e) => change({ shopName: e.target.value })}
+            maxLength={40}
+            placeholder="예: 별별 굿즈샵"
+            className={inputClass}
+          />
+        </Field>
+      </div>
+      <Field group label="남은 수량">
+        <Choices
+          options={[
+            ["count", "개수 적기"],
+            ["많음", "많음"],
+            ["적음", "적음"],
+            ["품절", "품절"],
+          ]}
+          selected={(value) => value === values.amount}
+          onPick={(value) => change({ amount: value === values.amount ? "" : value })}
+        />
+        {values.amount === "count" && <CountInput value={values.count} onChange={(count) => change({ count })} />}
+      </Field>
+      <Field group label="본 날" hint="올린 시각은 자동으로 저장돼요.">
+        <Choices
+          options={[
+            ["today", "오늘"],
+            ["yesterday", "어제"],
+            ["other", "다른 날"],
+          ]}
+          selected={(value) => value === values.day}
+          onPick={(day) => change({ day })}
+        />
+        {values.day === "other" && (
+          <input
+            type="date"
+            aria-label="본 날짜"
+            max={today()}
+            value={values.otherDate}
+            onChange={(e) => change({ otherDate: e.target.value })}
+            className={`${inputClass} mt-2 max-w-52`}
+          />
+        )}
+      </Field>
+      <PhotoInput
+        label="진열대 사진"
+        photo={photo}
+        savedUrl={old?.photo_url}
+        onPick={setPhoto}
+        hint="찍어도 되는 매장인지 확인하고, 다른 손님의 얼굴은 나오지 않게 해 주세요. 사진에 담긴 위치 정보는 지우고 올려요."
+      />
+
+      <div aria-live="polite" className="rounded-xl bg-[#e9edf5] p-4">
+        <p className="text-sm text-[#535B73]">{missing || "이렇게 올라가요"}</p>
+        {!missing && (
+          <p className="mt-1">
+            <b>{stockText({ quantity, level })}</b> · {series.works.name} {series.name} · {values.region} {values.shopName} ·{" "}
+            {seenText({ seen_on: seenOn, created_at: old?.created_at ?? new Date() })}
+          </p>
+        )}
+      </div>
+      <div className="flex gap-2">
+        <button disabled={Boolean(missing) || busy} className={mainButtonClass}>
+          {busy ? "저장하는 중" : old ? "저장" : "올리기"}
+        </button>
+        <button type="button" onClick={leave} className={buttonClass}>
+          취소
+        </button>
+      </div>
+    </form>
+  );
+}
