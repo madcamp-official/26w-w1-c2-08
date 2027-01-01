@@ -3,9 +3,6 @@
 import { useSession } from "@/components/Session";
 import { request } from "@/lib/client";
 
-// 이름 오른쪽의 자리. ✓와 하트가 번갈아 쓴다. 너비가 같아야 눌러도 칸의 크기가 바뀌지 않는다.
-const slotClass = "flex min-h-11 w-10 items-center justify-center";
-
 // 시리즈 상세의 구성품: 완성률, 보유 버튼, 위시 하트
 export default function SeriesItems({ items }) {
   const { user, reloadUser, notify } = useSession();
@@ -79,13 +76,14 @@ export default function SeriesItems({ items }) {
             className={`flex min-h-11 items-center overflow-hidden rounded-xl ${isOwned(item) ? "bg-[#1b2036] text-white" : "bg-[#e9edf5]"}`}
           >
             {user ? (
-              <button type="button" aria-pressed={isOwned(item)} onClick={() => toggleOwned(item)} className="flex min-h-11 cursor-pointer items-center pl-4">
+              // 보유하면 하트(w-10)가 사라진다. 그만큼 좌우 여백을 늘려서(pl-4 + w-10 = px-7) 칸의 크기를 그대로 둔다.
+              <button
+                type="button"
+                aria-pressed={isOwned(item)}
+                onClick={() => toggleOwned(item)}
+                className={`min-h-11 cursor-pointer ${isOwned(item) ? "px-7" : "pl-4"}`}
+              >
                 {item.name}
-                {isOwned(item) && (
-                  <span aria-hidden="true" className={slotClass}>
-                    ✓
-                  </span>
-                )}
               </button>
             ) : (
               <span className="px-4">{item.name}</span>
@@ -97,7 +95,7 @@ export default function SeriesItems({ items }) {
                 aria-pressed={isWished(item)}
                 aria-label={`${item.name} 위시`}
                 onClick={() => toggleWish(item)}
-                className={`${slotClass} cursor-pointer text-xl text-[#c8234a]`}
+                className="min-h-11 w-10 cursor-pointer text-xl text-[#c8234a]"
               >
                 {isWished(item) ? "♥" : "♡"}
               </button>
