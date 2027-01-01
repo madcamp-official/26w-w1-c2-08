@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import ItemArt from "@/components/ItemArt";
 import { useSession } from "@/components/Session";
-import { cardLinkClass, EmptyBox, linkCardClass, Tag } from "@/components/ui";
+import { buttonClass, cardLinkClass, EmptyBox, linkCardClass, Tag } from "@/components/ui";
 import { useData } from "@/lib/client";
 import { isOld, isSoldOut } from "@/lib/format";
 import { seriesPhotoUrl } from "@/lib/photo";
@@ -30,8 +30,15 @@ export default function Home() {
 
   return (
     <main className="page">
-      <h1>도감</h1>
-      <p className="mt-1.5 text-sub">모으는 시리즈를 고르세요.</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1>도감</h1>
+          <p className="mt-1.5 text-sub">모으는 시리즈를 고르세요. 없으면 직접 등록할 수 있어요.</p>
+        </div>
+        <Link href="/series/new" className={buttonClass}>
+          시리즈 등록
+        </Link>
+      </div>
 
       {failed && <p className="mt-7">시리즈를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p>}
       {!failed && series === null && <p className="mt-7 text-sub">불러오는 중이에요.</p>}
