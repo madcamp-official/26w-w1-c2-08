@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useSession } from "@/components/Session";
 import { Choices, Field, inputClass, mainButtonClass } from "@/components/ui";
 import { getBrowserSupabase } from "@/lib/supabase-browser";
@@ -17,6 +17,8 @@ const ERRORS = {
   over_email_send_rate_limit: "확인 메일을 너무 많이 보냈어요. 잠시 뒤 다시 해 주세요.",
 };
 
+const iconButtonClass = "flex w-11 cursor-pointer items-center justify-center text-[#535B73]";
+
 // 잘못 적은 칸이 있으면 안내를, 없으면 빈 글자를 돌려준다.
 function findMistake(mode, { nickname, email, password }) {
   if (mode === "join" && !nickname.trim()) return "닉네임을 적어 주세요.";
@@ -25,26 +27,63 @@ function findMistake(mode, { nickname, email, password }) {
   return "";
 }
 
+// 적은 내용을 한 번에 지우는 x 버튼이 있는 입력칸. children은 x 왼쪽에 놓을 버튼이다.
+function ClearableInput({ label, value, onChange, children, ...inputProps }) {
+  const input = useRef(null);
+  function clear() {
+    onChange("");
+    input.current.focus();
+  }
+  return (
+    <span className="relative block">
+      {/* Edge가 따로 넣는 지우기, 보기 버튼은 숨긴다. */}
+      <input
+        {...inputProps}
+        ref={input}
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={`${inputClass} ${children ? "pr-22" : "pr-11"} [&::-ms-clear]:hidden [&::-ms-reveal]:hidden`}
+      />
+      <span className="absolute inset-y-0 right-0 flex">
+        {children}
+        <button
+          type="button"
+          aria-label={`${label} 지우기`}
+          onClick={clear}
+          className={`${iconButtonClass} ${value ? "" : "invisible"}`}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </span>
+    </span>
+  );
+}
+
 export default function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { notify } = useSession();
   const [mode, setMode] = useState("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function submit(e) {
     e.preventDefault();
     const form = e.currentTarget;
-    const values = { nickname: "", ...Object.fromEntries(new FormData(form)) };
-    const mistake = findMistake(mode, values);
+    const nickname = new FormData(form).get("nickname") ?? "";
+    const mistake = findMistake(mode, { nickname, email, password });
     setMessage(mistake);
     if (mistake) return;
 
     setBusy(true);
     try {
       const { auth } = getBrowserSupabase();
-      const { nickname, email, password } = values;
       const { data, error } =
         mode === "join"
           ? await auth.signUp({ email, password, options: { data: { nickname }, emailRedirectTo: location.origin } })
@@ -53,6 +92,9 @@ export default function LoginForm() {
       if (!data.session) return setMessage("메일로 확인 링크를 보냈어요. 링크를 누르면 가입이 끝나요.");
 
       form.reset();
+      setEmail("");
+      setPassword("");
+      setShowPassword(false);
       notify(mode === "join" ? "가입했어요." : "로그인했어요.");
       // 로그인이 필요해서 온 경우에는 하던 화면으로 돌아간다. 다른 사이트 주소는 무시한다.
       const next = new URL(searchParams.get("next") ?? "/stock", location.origin);
@@ -86,10 +128,31 @@ export default function LoginForm() {
         </Field>
       )}
       <Field label="이메일">
-        <input name="email" type="email" autoComplete="email" className={inputClass} />
+        <ClearableInput label="이메일" name="email" type="email" autoComplete="email" value={email} onChange={setEmail} />
       </Field>
       <Field label="비밀번호" hint="8자 이상">
-        <input name="password" type="password" autoComplete={mode === "join" ? "new-password" : "current-password"} className={inputClass} />
+        <ClearableInput
+          label="비밀번호"
+          name="password"
+          type={showPassword ? "text" : "password"}
+          autoComplete={mode === "join" ? "new-password" : "current-password"}
+          value={password}
+          onChange={setPassword}
+        >
+          <button
+            type="button"
+            aria-label="비밀번호 보기"
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword(!showPassword)}
+            className={iconButtonClass}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" />
+              {!showPassword && <path d="M4 4l16 16" />}
+            </svg>
+          </button>
+        </ClearableInput>
       </Field>
       {message && (
         <p role="alert" className="font-bold">
