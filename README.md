@@ -208,6 +208,7 @@ create table items (
   id bigint generated always as identity primary key,
   series_id bigint not null references series (id) on delete cascade,
   name text not null,
+  photo_path text,                                        -- 구성품 사진. 없으면 기본 캐릭터가 나온다
   unique (series_id, name)
 );
 
@@ -228,6 +229,8 @@ create table user_items (
 |---|---|---|---|---|---|
 | GET | `/api/me` | 로그인한 사람의 정보 | 없음 | `{ user: { id, nickname, works, owned_item_ids, series_ids } }`, 로그인하지 않았으면 `{ user: null }` | 선택 |
 | GET | `/api/series` | 도감의 시리즈 목록 | 없음 | `{ series: [{ id, name, goods_type, price, currency, photo_path, works, items }] }` | 없음 |
+| POST | `/api/series` | 시리즈 등록. 작품이 없으면 함께 만듦 | `{ work_name, types, name, goods_type, price, currency, photo_path, items: [{ name, photo_path }] }` | `{ id }` | 로그인 |
+| GET | `/api/works` | 도감에 있는 작품 목록 | 없음 | `{ works: [{ id, name, types }] }` | 선택 |
 | PUT | `/api/series/:id/photo` | 도감 사진 올리기·바꾸기 | `{ photo_path }` | `{ id }` | 등록한 사람 |
 | GET | `/api/stock` | 매장 재고 목록. 같은 매장의 같은 시리즈는 최근 것만 | `?series=번호` 그 시리즈만, `?mine=1` 내가 올린 것 전부 | `{ stock: [{ id, series_id, region, shop_name, quantity, level, photo_path, photo_url, seen_on, created_at, series, mine }] }` | 선택 |
 | POST | `/api/stock` | 재고 올리기 | `{ series_id, region, shop_name, quantity, level, seen_on, photo_path }` | `{ id }` | 로그인 |
@@ -256,7 +259,7 @@ create table user_items (
 
 Node.js와 Supabase 프로젝트가 필요하다.
 
-1. Supabase의 SQL Editor에서 `supabase` 폴더의 파일을 `schema.sql`, `seed.sql`, `reviews-and-photos.sql`, `keep-wish.sql` 순서로 한 번씩 실행한다. `seed.sql`은 연습용 예시 데이터라 건너뛰어도 된다.
+1. Supabase의 SQL Editor에서 `supabase` 폴더의 파일을 `schema.sql`, `seed.sql`, `reviews-and-photos.sql`, `keep-wish.sql`, `create-series.sql` 순서로 한 번씩 실행한다. `seed.sql`은 연습용 예시 데이터라 건너뛰어도 된다.
 2. 아래 명령을 실행한다.
 
 ```bash

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import ItemArt from "@/components/ItemArt";
+import ItemPicture from "@/components/ItemPicture";
 import ReviewForm from "@/components/ReviewForm";
 import { useSession } from "@/components/Session";
 import { EditDelete, EmptyBox, mainButtonClass } from "@/components/ui";
@@ -85,9 +85,19 @@ function ReviewCard({ review, series, onEdit, onDelete }) {
         ) : (
           review.items
             .slice(0, 2)
-            .map((item) => (
-              <ItemArt key={item.id} name={item.name} index={series.items.findIndex((i) => i.id === item.id)} goodsType={series.goods_type} />
-            ))
+            .map((item) => {
+              const index = series.items.findIndex((i) => i.id === item.id);
+              return (
+                <ItemPicture
+                  key={item.id}
+                  name={item.name}
+                  index={index}
+                  goodsType={series.goods_type}
+                  photoPath={series.items[index]?.photo_path}
+                  className="size-22 shrink-0"
+                />
+              );
+            })
         )}
       </div>
       <div className="min-w-0 flex-1 p-5">

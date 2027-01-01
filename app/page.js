@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import ItemArt from "@/components/ItemArt";
+import ItemPicture from "@/components/ItemPicture";
 import { useSession } from "@/components/Session";
 import { buttonClass, cardLinkClass, EmptyBox, linkCardClass, Tag } from "@/components/ui";
 import { useData } from "@/lib/client";
@@ -67,7 +67,11 @@ function SeriesCard({ series: s, shopCount }) {
           // eslint-disable-next-line @next/next/no-img-element -- 올릴 때 이미 줄인 사진이다.
           <img src={seriesPhotoUrl(s.photo_path)} alt="" loading="lazy" className="size-full object-cover" />
         ) : (
-          s.items.slice(0, 3).map((item, i) => <ItemArt key={item.id} name={item.name} index={i} goodsType={s.goods_type} />)
+          s.items
+            .slice(0, 3)
+            .map((item, i) => (
+              <ItemPicture key={item.id} name={item.name} index={i} goodsType={s.goods_type} photoPath={item.photo_path} className="size-22 shrink-0" />
+            ))
         )}
       </div>
       <div className="px-5 pt-3 pb-5">

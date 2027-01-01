@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import ItemArt from "@/components/ItemArt";
+import ItemPicture from "@/components/ItemPicture";
 import { useSession } from "@/components/Session";
 import { request } from "@/lib/client";
 
@@ -89,7 +89,7 @@ export default function SeriesItems({ items, goodsType }) {
       )}
       {user && <p className="mt-5 text-[15px] text-sub">가진 굿즈를 누르고, 갖고 싶은 굿즈에는 하트를 눌러요.</p>}
 
-      {/* 가진 것은 흰 칸에 색 있는 그림, 아직 없는 것은 점선 칸에 회색 그림으로 나온다. */}
+      {/* 가진 것은 흰 칸에 색 있는 그림, 아직 없는 것은 점선 칸에 회색 그림으로 나온다. 등록한 사진이 있으면 그림 대신 사진이 나온다. */}
       <ul className="mt-4 grid grid-cols-4 gap-2.5">
         {items.map((item, i) => {
           const on = !user || isOwned(item);
@@ -98,7 +98,7 @@ export default function SeriesItems({ items, goodsType }) {
           }`;
           const content = (
             <>
-              <ItemArt name={item.name} index={i} goodsType={goodsType} on={on} className="w-13" />
+              <ItemPicture name={item.name} index={i} goodsType={goodsType} photoPath={item.photo_path} faded={!on} className="size-14 shrink-0" />
               <span className="w-full text-center leading-5 wrap-anywhere">{item.name}</span>
             </>
           );

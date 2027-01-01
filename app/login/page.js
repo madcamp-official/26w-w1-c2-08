@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import ItemArt from "@/components/ItemArt";
+import ItemPicture from "@/components/ItemPicture";
 import LoginForm from "@/components/LoginForm";
 
 export default function LoginPage() {
@@ -10,7 +10,7 @@ export default function LoginPage() {
         <p className="mt-5 text-xl leading-8">아직 없는 굿즈가 지금 어느 매장에 남아 있는지 찾아보세요.</p>
         <div className="mt-5 flex gap-3">
           {["곰", "여우", "버섯", "유령"].map((name) => (
-            <ItemArt key={name} name={name} goodsType="아크릴 스탠드" className="w-16 sm:w-24" />
+            <ItemPicture key={name} name={name} goodsType="아크릴 스탠드" className="w-16 shrink-0 sm:w-24" />
           ))}
         </div>
       </div>
