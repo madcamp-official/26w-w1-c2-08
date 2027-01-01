@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import ItemPicture from "@/components/ItemPicture";
-import { FullPhoto } from "@/components/PhotoViewer";
+import { ExpandIcon, FullPhoto } from "@/components/PhotoViewer";
 import { useSession } from "@/components/Session";
 import { photoBoxClass, pressableBoxClass } from "@/components/ui";
 import { request } from "@/lib/client";
@@ -139,11 +139,7 @@ export default function SeriesItems({ items, goodsType }) {
                     onClick={() => setViewing(item)}
                     className="pointer-events-auto flex size-9 cursor-pointer items-center justify-center text-ink"
                   >
-                    <span className="flex size-6 items-center justify-center rounded-full bg-white/90">
-                      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M3 10V3h7M3 3l7.5 7.5M21 14v7h-7M21 21l-7.5-7.5" />
-                      </svg>
-                    </span>
+                    <ExpandIcon className="size-6" />
                   </button>
                 </div>
               )}
