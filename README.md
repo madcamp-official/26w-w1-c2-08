@@ -234,7 +234,7 @@ create table user_items (
 
 ## 배포 결과물
 
-- **서비스 URL:**
+- **서비스 URL:** https://biaslist-iota.vercel.app/stock
 - **시연 영상:** (선택)
 
 ### 실행 방법
