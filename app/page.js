@@ -2,13 +2,20 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { cardLinkClass, linkCardClass, buttonClass } from "@/components/ui";
+import ItemPicture from "@/components/ItemPicture";
+import { useSession } from "@/components/Session";
+import { buttonClass, cardLinkClass, EmptyBox, linkCardClass, Tag } from "@/components/ui";
+import { useData } from "@/lib/client";
+import { isOld, isSoldOut } from "@/lib/format";
 import { seriesPhotoUrl } from "@/lib/photo";
 
 export default function Home() {
   // null은 "아직 안 받음", 빈 배열은 "받았는데 없음"이다. 둘을 구분해야 안내 글이 맞게 나온다.
   const [series, setSeries] = useState(null);
   const [failed, setFailed] = useState(false);
+  // 이틀 안에 확인했고 품절이 아닌 매장이 몇 곳인지 센다.
+  const { data: stockData } = useData("/api/stock");
+  const shopCount = (id) => stockData?.stock.filter((k) => k.series_id === id && !isOld(k) && !isSoldOut(k)).length ?? 0;
 
   useEffect(() => {
     fetch("/api/series")
@@ -22,44 +29,75 @@ export default function Home() {
   }, []);
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-5 py-10">
+    <main className="page">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">최애도감</h1>
-          <p className="mt-2 text-[#535B73]">도감에 등록된 시리즈</p>
+          <h1>도감</h1>
+          <p className="mt-1.5 text-sub">모으는 시리즈를 고르세요. 없으면 직접 등록할 수 있어요.</p>
         </div>
         <Link href="/series/new" className={buttonClass}>
           시리즈 등록
         </Link>
       </div>
 
-      {failed && <p className="mt-8">시리즈를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p>}
-      {!failed && series === null && <p className="mt-8">불러오는 중이에요.</p>}
-      {series?.length === 0 && <p className="mt-8">아직 등록된 시리즈가 없어요.</p>}
+      {failed && <p className="mt-7">시리즈를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p>}
+      {!failed && series === null && <p className="mt-7 text-sub">불러오는 중이에요.</p>}
+      {series?.length === 0 && <EmptyBox className="mt-7">아직 등록된 시리즈가 없어요.</EmptyBox>}
+      {series?.length > 0 && <p className="mt-7 text-[15px] text-sub">시리즈 {series.length}개</p>}
 
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="cards mt-5">
         {series?.map((s) => (
-          <li key={s.id} className={`${linkCardClass} rounded-2xl bg-white p-5`}>
-            {s.photo_path && (
-              // eslint-disable-next-line @next/next/no-img-element -- 올릴 때 이미 줄인 사진이다.
-              <img src={seriesPhotoUrl(s.photo_path)} alt="" loading="lazy" className="mb-4 h-44 w-full rounded-xl object-cover" />
-            )}
-            <p className="text-sm text-[#535B73]">
-              {s.works.name} · {s.works.types.join(", ")}
-            </p>
-            <h2 className="mt-1 text-lg font-bold">
-              <Link href={`/series/${s.id}`} className={cardLinkClass}>
-                {s.name}
-              </Link>
-            </h2>
-            <p className="mt-1 text-sm">
-              {s.goods_type} · 전 {s.items.length}종
-              {s.price !== null && ` · ${s.price.toLocaleString("ko-KR")}${s.currency}`}
-            </p>
-            <p className="mt-3 text-sm text-[#535B73]">{s.items.map((i) => i.name).join(", ")}</p>
-          </li>
+          <SeriesCard key={s.id} series={s} shopCount={shopCount(s.id)} />
         ))}
       </ul>
     </main>
+  );
+}
+
+// 시리즈 카드. 도감 사진이 없으면 구성품 세 개를 그려서 보여준다.
+function SeriesCard({ series: s, shopCount }) {
+  const { user } = useSession();
+  const owned = s.items.filter((item) => user?.owned_item_ids.includes(item.id)).length;
+  const percent = Math.round((owned / s.items.length) * 100);
+
+  return (
+    <li className={`flex flex-col overflow-hidden rounded-2xl bg-white ${linkCardClass}`}>
+      <div className="flex h-43 items-center justify-center gap-2.5 bg-photo">
+        {s.photo_path ? (
+          // eslint-disable-next-line @next/next/no-img-element -- 올릴 때 이미 줄인 사진이다.
+          <img src={seriesPhotoUrl(s.photo_path)} alt="" loading="lazy" className="size-full object-cover" />
+        ) : (
+          s.items
+            .slice(0, 3)
+            .map((item, i) => (
+              <ItemPicture key={item.id} name={item.name} index={i} goodsType={s.goods_type} photoPath={item.photo_path} className="size-22 shrink-0" />
+            ))
+        )}
+      </div>
+      <div className="px-5 pt-3 pb-5">
+        <div className="flex flex-wrap gap-1.5">
+          <Tag round>{s.works.name}</Tag>
+          <Tag>{s.goods_type}</Tag>
+        </div>
+        <h2 className="mt-1.5 text-[19px] leading-[27px] wrap-anywhere">
+          <Link href={`/series/${s.id}`} className={cardLinkClass}>
+            {s.name}
+          </Link>
+        </h2>
+        <p className="text-[15px] text-sub">
+          {s.works.types.join(", ")} · 전 {s.items.length}종{s.price !== null && ` · ${s.price.toLocaleString("ko-KR")}${s.currency}`}
+        </p>
+        <p className="mt-1 line-clamp-2 text-sm text-sub">{s.items.map((i) => i.name).join(", ")}</p>
+        {user && (
+          <div className="mt-3 h-2.5 overflow-hidden rounded-[3px] bg-track">
+            <div className="h-full bg-pink" style={{ width: `${percent}%` }} />
+          </div>
+        )}
+        <p className="mt-1.5 flex justify-between gap-2 text-sm">
+          {user && <span className="font-semibold">{owned > 0 ? `${percent}% 완성` : "아직 시작 전"}</span>}
+          <span className="text-sub">{shopCount > 0 ? `매장 ${shopCount}곳에 있음` : "최근 재고 정보 없음"}</span>
+        </p>
+      </div>
+    </li>
   );
 }

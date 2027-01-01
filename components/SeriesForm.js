@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import ItemPicture from "@/components/ItemPicture";
 import { useSession } from "@/components/Session";
-import { buttonClass, Choices, ClearableInput, Field, inputClass, mainButtonClass, PhotoInput } from "@/components/ui";
+import { buttonClass, Choices, ClearableInput, Field, inputClass, mainButtonClass, panelClass, PhotoInput } from "@/components/ui";
 import { request, useData } from "@/lib/client";
 import { normalize, WORK_TYPES } from "@/lib/format";
 import { discardPhoto, uploadPhoto } from "@/lib/photo";
@@ -31,7 +31,7 @@ function Form() {
   const [busy, setBusy] = useState(""); // 저장하는 중이면 안내 글, 아니면 빈 글자
   const change = (changed) => setValues({ ...values, ...changed });
 
-  if (!workData || !seriesData) return <p className="mt-8">{error ?? "불러오는 중이에요."}</p>;
+  if (!workData || !seriesData) return <p className="mt-7 text-sub">{error ?? "불러오는 중이에요."}</p>;
 
   // 띄어쓰기와 대소문자만 다르면 같은 이름으로 본다.
   const same = (a, b) => normalize(a) === normalize(b);
@@ -106,70 +106,75 @@ function Form() {
   }
 
   return (
-    <form onSubmit={save} className="mt-8 space-y-6 rounded-2xl bg-white p-5">
-      <div>
-        <Field label="작품 이름" hint={work ? "도감에 있는 작품이에요." : typed ? "도감에 없는 이름이라 새 작품으로 추가돼요." : "먼저 적어서 이미 있는 작품인지 찾아보세요."}>
-          <ClearableInput
-            label="작품 이름"
-            value={values.workName}
-            onChange={(workName) => change({ workName })}
-            maxLength={50}
-            placeholder="예: 숲속 야시장"
-          />
-        </Field>
-        {similar.length > 0 && (
-          <div className="mt-3">
-            <p className="mb-2 text-sm">혹시 이 작품인가요?</p>
-            <Choices options={similar.map((w) => [w.name, w.name])} selected={() => false} onPick={(workName) => change({ workName })} />
-          </div>
+    <div className="mt-7 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <form onSubmit={save} className={`${panelClass} space-y-5`}>
+        <div>
+          <Field
+            label="어떤 작품인가요?"
+            hint={work ? "도감에 있는 작품이에요." : typed ? "도감에 없는 이름이라 새 작품으로 추가돼요." : "먼저 적어서 이미 있는 작품인지 찾아보세요."}
+          >
+            <ClearableInput
+              label="작품 이름"
+              value={values.workName}
+              onChange={(workName) => change({ workName })}
+              maxLength={50}
+              placeholder="작품 이름으로 찾기"
+            />
+          </Field>
+          {similar.length > 0 && (
+            <div className="mt-3">
+              <p className="mb-2 text-sm text-sub">혹시 이 작품인가요?</p>
+              <Choices round options={similar.map((w) => [w.name, w.name])} selected={() => false} onPick={(workName) => change({ workName })} />
+            </div>
+          )}
+        </div>
+
+        {work ? (
+          <p className="text-[15px]">
+            <b className="text-sm font-medium">작품 분류</b> · {types.join(", ")} <span className="text-sm text-sub">(이미 정해져 있어요)</span>
+          </p>
+        ) : (
+          <Field group label="작품 분류" hint="여러 개 고를 수 있어요.">
+            <Choices options={WORK_TYPES.map((t) => [t, t])} selected={(t) => types.includes(t)} onPick={toggleType} />
+          </Field>
         )}
-      </div>
 
-      {work ? (
-        <p>
-          <b className="text-sm">작품 분류</b> · {types.join(", ")} <span className="text-sm text-[#535B73]">(이미 정해져 있어요)</span>
-        </p>
-      ) : (
-        <Field group label="작품 분류" hint="여러 개 고를 수 있어요.">
-          <Choices options={WORK_TYPES.map((t) => [t, t])} selected={(t) => types.includes(t)} onPick={toggleType} />
-        </Field>
-      )}
+        <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+          <Field label="굿즈 이름">
+            <ClearableInput
+              label="굿즈 이름"
+              value={values.name}
+              onChange={(name) => change({ name })}
+              maxLength={80}
+              placeholder="예: 랜덤 아크릴 스탠드"
+            />
+          </Field>
+          <Field label="종류">
+            <select value={values.goodsType} onChange={(e) => change({ goodsType: e.target.value })} className={inputClass}>
+              {GOODS_TYPES.map((type) => (
+                <option key={type}>{type}</option>
+              ))}
+            </select>
+          </Field>
+        </div>
+        {existing && (
+          <p className="text-[15px]">
+            이미 도감에 있어요.{" "}
+            <Link href={`/series/${existing.id}`} className="font-semibold underline underline-offset-4">
+              {existing.name} 보러 가기
+            </Link>
+          </p>
+        )}
 
-      <Field label="굿즈 이름">
-        <ClearableInput
-          label="굿즈 이름"
-          value={values.name}
-          onChange={(name) => change({ name })}
-          maxLength={80}
-          placeholder="예: 랜덤 아크릴 스탠드"
-        />
-      </Field>
-      {existing && (
-        <p>
-          이미 도감에 있어요.{" "}
-          <Link href={`/series/${existing.id}`} className="font-bold underline underline-offset-4">
-            {existing.name} 보러 가기
-          </Link>
-        </p>
-      )}
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="굿즈 종류">
-          <select value={values.goodsType} onChange={(e) => change({ goodsType: e.target.value })} className={inputClass}>
-            {GOODS_TYPES.map((type) => (
-              <option key={type}>{type}</option>
-            ))}
-          </select>
-        </Field>
         <Field group label="1개 가격 (비워도 돼요)">
           <div className="flex gap-2">
-            <input
+            <ClearableInput
+              label="1개 가격"
               inputMode="numeric"
-              aria-label="1개 가격"
               placeholder="예: 8000"
               value={values.price}
-              onChange={(e) => change({ price: e.target.value.replace(/\D/g, "").slice(0, 8) })}
-              className={inputClass}
+              onChange={(price) => change({ price: price.replace(/\D/g, "").slice(0, 8) })}
+              className="w-44"
             />
             <select
               aria-label="가격 단위"
@@ -182,50 +187,72 @@ function Form() {
             </select>
           </div>
         </Field>
-      </div>
 
-      <Field label="구성품" hint="쉼표나 줄바꿈으로 나눠 적으세요. 이름을 모르면 8처럼 개수만 적어도 돼요.">
-        <ClearableInput
-          as="textarea"
-          label="구성품"
-          rows={3}
-          maxLength={3000}
-          value={values.pieces}
-          onChange={(pieces) => change({ pieces })}
-          placeholder="곰, 여우, 개구리"
-        />
-      </Field>
+        <Field label="구성품" hint="쉼표나 줄바꿈으로 나눠 적으세요. 이름을 모르면 8처럼 개수만 적어도 돼요.">
+          <ClearableInput
+            as="textarea"
+            label="구성품"
+            rows={4}
+            maxLength={3000}
+            value={values.pieces}
+            onChange={(pieces) => change({ pieces })}
+            placeholder="곰, 여우, 개구리"
+          />
+        </Field>
 
-      <div className="rounded-xl bg-[#e9edf5] p-4">
-        <p aria-live="polite" className="font-bold">
+        {pieces.length > 0 && (
+          <Field group label="구성품 사진 (선택)" hint="사진을 안 넣으면 기본 캐릭터가 나와요.">
+            <ul className="grid grid-cols-2 gap-2.5 rounded-xl bg-bg p-4 sm:grid-cols-4">
+              {pieces.slice(0, 100).map((piece, index) => (
+                <PieceCard
+                  key={index}
+                  name={piece}
+                  index={index}
+                  goodsType={values.goodsType}
+                  photo={piecePhotos[piece]}
+                  onPick={(picked) => pickPiecePhoto(piece, picked)}
+                />
+              ))}
+            </ul>
+          </Field>
+        )}
+
+        <PhotoInput label="도감 사진" photo={photo} onPick={setPhoto} hint="시리즈 전체가 보이는 사진이에요. 직접 찍은 사진을 올려 주세요." />
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button disabled={Boolean(missing || busy)} className={mainButtonClass}>
+            {busy || "등록"}
+          </button>
+          <button type="button" onClick={() => router.push("/")} className={buttonClass}>
+            취소
+          </button>
+          <span aria-live="polite" className="text-sm text-sub">
+            {missing}
+          </span>
+        </div>
+      </form>
+
+      <aside aria-label="미리보기" className="space-y-4 rounded-2xl bg-ink p-6 text-white">
+        <p className="text-[15px] text-[#c3cae0]">미리보기</p>
+        <p aria-live="polite" className="font-title text-5xl">
           전 {pieces.length}종
         </p>
-        <p className="mt-1 text-sm text-[#535B73]">사진은 안 넣어도 돼요. 그러면 기본 캐릭터가 나와요.</p>
-        <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {pieces.slice(0, 100).map((piece, index) => (
-            <PieceCard key={index} name={piece} index={index} goodsType={values.goodsType} photo={piecePhotos[piece]} onPick={(picked) => pickPiecePhoto(piece, picked)} />
-          ))}
-        </ul>
-      </div>
-
-      <PhotoInput label="도감 사진" photo={photo} onPick={setPhoto} hint="시리즈 전체가 보이는 사진이에요. 직접 찍은 사진을 올려 주세요." />
-
-      <p aria-live="polite" className="text-sm text-[#535B73]">
-        {missing}
-      </p>
-      <div className="flex gap-2">
-        <button disabled={Boolean(missing || busy)} className={mainButtonClass}>
-          {busy || "등록"}
-        </button>
-        <button type="button" onClick={() => router.push("/")} className={buttonClass}>
-          취소
-        </button>
-      </div>
-    </form>
+        {pieces.length > 0 && (
+          <ul className="flex flex-wrap gap-2">
+            {pieces.slice(0, 100).map((piece, index) => (
+              <li key={index} className="rounded-lg bg-[#434b68] px-3 py-1 text-sm leading-[22px] wrap-anywhere">
+                {piece}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="text-sm text-[#c3cae0]">등록하면 모든 사람의 도감에 보여요.</p>
+      </aside>
+    </div>
   );
 }
 
-// 구성품 하나의 미리보기와 사진 고르기
+// 구성품 하나의 그림과 사진 고르기
 function PieceCard({ name, index, goodsType, photo, onPick }) {
   function pick(e) {
     const file = e.target.files[0];
@@ -233,15 +260,15 @@ function PieceCard({ name, index, goodsType, photo, onPick }) {
     if (file) onPick({ file, url: URL.createObjectURL(file) });
   }
   return (
-    <li className="flex flex-col items-center gap-1 rounded-xl bg-white p-3 text-center">
+    <li className="flex flex-col items-center gap-1 rounded-xl bg-white p-3 text-center text-sm font-medium">
       <ItemPicture name={name} index={index} goodsType={goodsType} previewUrl={photo?.url} />
-      <span className="wrap-anywhere">{name || "(빈 이름)"}</span>
-      <span className="relative flex min-h-10 items-center text-sm underline underline-offset-4 focus-within:outline-2">
+      <span className="wrap-anywhere">{name}</span>
+      <span className="relative flex min-h-11 items-center underline underline-offset-4 focus-within:outline-2">
         {photo ? "사진 바꾸기" : "사진 넣기"}
         <input type="file" accept="image/*" aria-label={`${name} 사진`} onChange={pick} className="absolute inset-0 size-full cursor-pointer opacity-0" />
       </span>
       {photo && (
-        <button type="button" onClick={() => onPick(null)} className="min-h-10 cursor-pointer text-sm text-[#535B73] underline underline-offset-4">
+        <button type="button" onClick={() => onPick(null)} className="min-h-11 cursor-pointer text-danger">
           사진 빼기
         </button>
       )}

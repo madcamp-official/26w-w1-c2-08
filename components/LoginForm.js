@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useSession } from "@/components/Session";
-import { Choices, ClearableInput, Field, iconButtonClass, mainButtonClass } from "@/components/ui";
+import { buttonClass, Choices, ClearableInput, Field, iconButtonClass, mainButtonClass } from "@/components/ui";
 import { getBrowserSupabase } from "@/lib/supabase-browser";
 
 // Supabase가 보내는 오류 이름을 사용자가 이해할 안내로 바꾼다.
@@ -81,8 +82,9 @@ export default function LoginForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="mt-8 space-y-5 rounded-2xl bg-white p-5">
+    <form onSubmit={submit} noValidate className="flex min-w-0 flex-[0_1_400px] flex-col gap-[18px] rounded-2xl bg-white p-7 max-sm:basis-full">
       <Choices
+        fill
         options={[
           ["login", "로그인"],
           ["join", "회원가입"],
@@ -96,11 +98,12 @@ export default function LoginForm() {
         </Field>
       )}
       <Field label="이메일">
-        <ClearableInput label="이메일" name="email" type="email" autoComplete="email" value={email} onChange={setEmail} />
+        <ClearableInput label="이메일" placeholder="name@example.com" name="email" type="email" autoComplete="email" value={email} onChange={setEmail} />
       </Field>
-      <Field label="비밀번호" hint="8자 이상">
+      <Field label="비밀번호">
         <ClearableInput
           label="비밀번호"
+          placeholder="8자 이상"
           name="password"
           type={showPassword ? "text" : "password"}
           autoComplete={mode === "join" ? "new-password" : "current-password"}
@@ -123,13 +126,16 @@ export default function LoginForm() {
         </ClearableInput>
       </Field>
       {message && (
-        <p role="alert" className="font-bold">
+        <p role="alert" className="text-sm font-medium text-danger">
           {message}
         </p>
       )}
       <button disabled={busy} className={`${mainButtonClass} w-full`}>
         {mode === "join" ? "가입하기" : "로그인하기"}
       </button>
+      <Link href="/stock" className={`${buttonClass} w-full`}>
+        로그인 없이 둘러보기
+      </Link>
     </form>
   );
 }

@@ -41,7 +41,7 @@ export function SessionProvider({ children }) {
         role="status"
         className={
           message
-            ? "fixed bottom-6 left-1/2 z-20 w-max max-w-[calc(100vw-40px)] -translate-x-1/2 rounded-xl bg-[#1b2036] px-5 py-3 text-white"
+            ? "fixed bottom-6 left-1/2 z-20 w-max max-w-[calc(100vw-40px)] -translate-x-1/2 rounded-xl bg-ink px-5 py-3 text-white"
             : "sr-only"
         }
       >

@@ -10,11 +10,11 @@ export default function NeedLogin({ children }) {
   const { user, ready } = useSession();
   const pathname = usePathname();
   const query = useSearchParams().toString();
-  if (!ready) return <p className="mt-8">불러오는 중이에요.</p>;
+  if (!ready) return <p className="mt-7 text-sub">불러오는 중이에요.</p>;
   if (user) return children;
   const next = encodeURIComponent(query ? `${pathname}?${query}` : pathname);
   return (
-    <div className="mt-8 rounded-2xl bg-white p-5">
+    <div className="mt-7 rounded-2xl bg-white p-5 sm:p-7">
       <p>로그인하면 쓸 수 있어요.</p>
       <Link href={`/login?next=${next}`} className={`${mainButtonClass} mt-4`}>
         로그인하기

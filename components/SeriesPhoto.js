@@ -32,10 +32,10 @@ export default function SeriesPhoto({ series, canEdit, onSaved }) {
 
   if (!canEdit) {
     // eslint-disable-next-line @next/next/no-img-element -- 올릴 때 이미 줄인 사진이다.
-    return savedUrl ? <img src={savedUrl} alt={`${series.name} 사진`} className="mt-6 max-h-80 rounded-2xl" /> : null;
+    return savedUrl ? <img src={savedUrl} alt={`${series.name} 사진`} className="w-full rounded-2xl" /> : null;
   }
   return (
-    <div className="mt-6 rounded-2xl bg-white p-5">
+    <div className="rounded-2xl bg-white p-5">
       <PhotoInput label="도감 사진" photo={photo} savedUrl={savedUrl} onPick={setPhoto} hint="이 시리즈를 등록한 사람만 바꿀 수 있어요." />
       {photo && (
         <div className="mt-4 flex gap-2">

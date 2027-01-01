@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { useSession } from "@/components/Session";
 import StockCard from "@/components/StockCard";
-import { Choices, ClearableInput, Field, buttonClass, inputClass, mainButtonClass } from "@/components/ui";
+import { buttonClass, Choices, EmptyBox, inputClass, SearchInput } from "@/components/ui";
 import { useData } from "@/lib/client";
 import { isSoldOut, normalize, REGIONS, WORK_TYPES } from "@/lib/format";
 
@@ -41,66 +40,53 @@ export default function StockPage() {
   const toggle = (key, value) => change({ [key]: filter[key] === value ? "" : value });
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-5 py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">매장 재고</h1>
-          <p className="mt-2 text-[#535B73]">다른 팬이 매장에서 본 수량이에요. 언제 본 것인지 함께 확인하세요.</p>
-        </div>
-        <Link href="/stock/new" className={mainButtonClass}>
-          재고 올리기
-        </Link>
-      </div>
+    <main className="page">
+      <h1>지금 매장에 남은 굿즈</h1>
+      <p className="mt-1.5 text-sub">다른 팬이 매장에서 본 수량이에요. 언제 본 것인지 꼭 함께 보세요.</p>
 
-      <section aria-label="재고 거르기" className="mt-8 space-y-5 rounded-2xl bg-white p-5">
-        <ClearableInput
-          type="search"
+      <section aria-label="재고 거르기" className="mt-7">
+        <SearchInput
           label="재고 검색"
           placeholder="작품, 굿즈, 캐릭터, 매장 이름으로 검색"
           value={filter.text}
           onChange={(text) => change({ text })}
         />
-        {works.length > 0 && (
-          <Field group label={user ? "내 작품" : "작품"}>
-            <Choices options={toOptions(works)} selected={(v) => v === filter.work} onPick={(work) => change({ work })} />
-          </Field>
-        )}
-        {goodsTypes.length > 0 && (
-          <Field group label="굿즈 종류">
-            <Choices options={toOptions(goodsTypes)} selected={(v) => v === filter.goodsType} onPick={(goodsType) => change({ goodsType })} />
-          </Field>
-        )}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="지역">
-            <select value={filter.region} onChange={(e) => change({ region: e.target.value })} className={inputClass}>
-              {toOptions(REGIONS).map(([value, name]) => (
-                <option key={value} value={value}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="작품 분류">
-            <select value={filter.workType} onChange={(e) => change({ workType: e.target.value })} className={inputClass}>
-              {toOptions(WORK_TYPES).map(([value, name]) => (
-                <option key={value} value={value}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-        <div className="flex flex-wrap gap-x-6">
-          <Check label="남아 있는 것만" checked={filter.onlyLeft} onChange={(onlyLeft) => change({ onlyLeft })} />
-          {user && <Check label="나에게 없는 것만" checked={filter.onlyMissing} onChange={(onlyMissing) => change({ onlyMissing })} />}
+        <div className="mt-7 space-y-3 rounded-2xl bg-white p-4 sm:px-5">
+          {works.length > 0 && (
+            <FilterRow label={user ? "내 작품" : "작품"}>
+              <Choices round options={toOptions(works)} selected={(v) => v === filter.work} onPick={(work) => change({ work })} />
+            </FilterRow>
+          )}
+          {goodsTypes.length > 0 && (
+            <FilterRow label="종류">
+              <Choices
+                options={toOptions(goodsTypes)}
+                selected={(v) => v === filter.goodsType}
+                onPick={(goodsType) => change({ goodsType })}
+              />
+            </FilterRow>
+          )}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <FilterSelect label="지역" options={toOptions(REGIONS)} value={filter.region} onPick={(region) => change({ region })} />
+            <FilterSelect
+              label="작품 분류"
+              options={toOptions(WORK_TYPES)}
+              value={filter.workType}
+              onPick={(workType) => change({ workType })}
+            />
+            <Check label="남아 있는 것만" checked={filter.onlyLeft} onChange={(onlyLeft) => change({ onlyLeft })} />
+            {user && <Check label="나에게 없는 것만" checked={filter.onlyMissing} onChange={(onlyMissing) => change({ onlyMissing })} />}
+          </div>
         </div>
       </section>
 
-      {error && <p className="mt-8">{error}</p>}
-      {!error && !data && <p className="mt-8">불러오는 중이에요.</p>}
-      {data && all.length === 0 && <p className="mt-8">아직 올라온 재고가 없어요. 매장에서 본 재고를 처음으로 올려 보세요.</p>}
+      {error && <p className="mt-7">{error}</p>}
+      {!error && !data && <p className="mt-7 text-sub">불러오는 중이에요.</p>}
+      {data && all.length === 0 && (
+        <EmptyBox className="mt-7">아직 올라온 재고가 없어요. 매장에서 본 재고를 처음으로 올려 보세요.</EmptyBox>
+      )}
       {all.length > 0 && (
-        <p aria-live="polite" className="mt-8 text-[#535B73]">
+        <p aria-live="polite" className="mt-7 text-[15px] text-sub">
           {shown.length > 0 ? `${shown.length}건 찾았어요` : "조건에 맞는 재고가 없어요."}
         </p>
       )}
@@ -110,7 +96,7 @@ export default function StockPage() {
         </button>
       )}
 
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="cards mt-5">
         {shown.map((stock) => (
           <StockCard
             key={stock.id}
@@ -125,10 +111,37 @@ export default function StockPage() {
   );
 }
 
+// 거르기 한 줄. 왼쪽에 이름, 오른쪽에 고를 것이 나온다.
+function FilterRow({ label, children }) {
+  return (
+    <div role="group" aria-label={label} className="gap-2 sm:flex">
+      <span className="mb-1.5 block text-sm font-medium text-sub sm:mb-0 sm:w-14 sm:shrink-0 sm:leading-[44px]">{label}</span>
+      {children}
+    </div>
+  );
+}
+
+function FilterSelect({ label, options, value, onPick }) {
+  return (
+    <label className="flex items-center gap-2">
+      <span className="min-w-14 text-sm font-medium text-sub">{label}</span>
+      <span className="w-28 sm:w-40">
+        <select value={value} onChange={(e) => onPick(e.target.value)} className={inputClass}>
+          {options.map(([value, name]) => (
+            <option key={value} value={value}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </span>
+    </label>
+  );
+}
+
 function Check({ label, checked, onChange }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-2">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-5 accent-[#1b2036]" />
+    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-[15px] font-medium">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-[22px] accent-pink" />
       {label}
     </label>
   );
