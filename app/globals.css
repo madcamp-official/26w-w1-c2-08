@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+body {
+  background: #e9edf5;
+  color: #1b2036;
+  font-family: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+}
