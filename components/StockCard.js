@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "@/components/Session";
-import { EditDelete } from "@/components/ui";
+import { cardLinkClass, EditDelete, linkCardClass } from "@/components/ui";
 import { request } from "@/lib/client";
 import { isOld, isSoldOut, seenText, stockText } from "@/lib/format";
 
 // 재고 카드 하나. 매장 재고 화면과 시리즈 상세에서 함께 쓴다.
-// onWork와 onGoodsType을 주면 시리즈 이름과 태그도 보여준다. 이틀 이상 지난 정보는 흐리게 나온다.
+// onWork와 onGoodsType을 주면 시리즈 이름과 태그도 보여주고, 카드를 누르면 시리즈 상세로 간다. 이틀 이상 지난 정보는 흐리게 나온다.
 export default function StockCard({ stock, onWork, onGoodsType, onDeleted }) {
   const router = useRouter();
   const { notify } = useSession();
@@ -26,7 +26,7 @@ export default function StockCard({ stock, onWork, onGoodsType, onDeleted }) {
   }
 
   return (
-    <li className={`flex flex-col overflow-hidden rounded-2xl bg-white ${old ? "text-[#535B73]" : ""}`}>
+    <li className={`flex flex-col overflow-hidden rounded-2xl bg-white ${onWork ? linkCardClass : ""} ${old ? "text-[#535B73]" : ""}`}>
       {stock.photo_url && (
         // 올릴 때 이미 줄인 사진이라 next/image로 다시 줄이지 않는다.
         // eslint-disable-next-line @next/next/no-img-element
@@ -52,7 +52,7 @@ export default function StockCard({ stock, onWork, onGoodsType, onDeleted }) {
               <Tag onClick={onGoodsType}>{series.goods_type}</Tag>
             </div>
             <h2 className="text-lg font-bold">
-              <Link href={`/series/${stock.series_id}`} className="underline-offset-4 hover:underline">
+              <Link href={`/series/${stock.series_id}`} className={cardLinkClass}>
                 {series.name}
               </Link>
             </h2>
@@ -62,7 +62,11 @@ export default function StockCard({ stock, onWork, onGoodsType, onDeleted }) {
           {stock.region} · {stock.shop_name}
         </p>
         <p className="text-sm text-[#535B73]">{seenText(stock)}</p>
-        {stock.mine && <EditDelete onEdit={() => router.push(`/stock/${stock.id}/edit`)} onDelete={remove} />}
+        {stock.mine && (
+          <div className="relative z-10 w-fit">
+            <EditDelete onEdit={() => router.push(`/stock/${stock.id}/edit`)} onDelete={remove} />
+          </div>
+        )}
       </div>
     </li>
   );
@@ -70,7 +74,7 @@ export default function StockCard({ stock, onWork, onGoodsType, onDeleted }) {
 
 function Tag({ onClick, children }) {
   return (
-    <button onClick={onClick} className="min-h-10 cursor-pointer text-sm text-[#535B73] underline underline-offset-4">
+    <button onClick={onClick} className="relative z-10 min-h-10 cursor-pointer text-sm text-[#535B73] underline underline-offset-4">
       {children}
     </button>
   );

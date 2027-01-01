@@ -9,6 +9,12 @@ export const mainButtonClass = `${BUTTON} bg-[#1b2036] text-white`;
 export const inputClass = "min-h-11 w-full min-w-0 rounded-xl border border-[#535B73]/70 bg-white px-3";
 export const iconButtonClass = "flex w-11 cursor-pointer items-center justify-center text-[#535B73]";
 
+// 어디를 눌러도 들어가는 카드. 카드에 linkCardClass를, 안의 링크에 cardLinkClass를 준다.
+// 링크의 after가 카드를 덮어서 카드 전체가 눌린다. 카드 안에서 따로 눌러야 하는 버튼에는 relative z-10을 준다.
+export const linkCardClass =
+  "relative isolate transition-shadow hover:ring-2 hover:ring-[#1b2036] has-[h2_a:focus-visible]:ring-2 has-[h2_a:focus-visible]:ring-[#1b2036]";
+export const cardLinkClass = "outline-none after:absolute after:inset-0";
+
 // 이름이 붙은 입력칸. 안에 버튼이 여러 개면 group을 준다.
 export function Field({ label, hint, group = false, children }) {
   const Tag = group ? "fieldset" : "label";
