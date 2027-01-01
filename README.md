@@ -225,10 +225,24 @@ create table user_items (
 
 | Method | Endpoint | 설명 | 요청 | 응답 | 인증 |
 |---|---|---|---|---|---|
-| GET |  |  |  |  |  |
-| POST |  |  |  |  |  |
-| PUT |  |  |  |  |  |
-| DELETE |  |  |  |  |  |
+| GET | `/api/me` | 로그인한 사람의 정보 | 없음 | `{ user: { id, nickname, works, owned_item_ids, series_ids } }`, 로그인하지 않았으면 `{ user: null }` | 선택 |
+| GET | `/api/series` | 도감의 시리즈 목록 | 없음 | `{ series: [{ id, name, goods_type, price, currency, photo_path, works, items }] }` | 없음 |
+| PUT | `/api/series/:id/photo` | 도감 사진 올리기·바꾸기 | `{ photo_path }` | `{ id }` | 등록한 사람 |
+| GET | `/api/stock` | 매장 재고 목록. 같은 매장의 같은 시리즈는 최근 것만 | `?series=번호` 그 시리즈만, `?mine=1` 내가 올린 것 전부 | `{ stock: [{ id, series_id, region, shop_name, quantity, level, photo_path, photo_url, seen_on, created_at, series, mine }] }` | 선택 |
+| POST | `/api/stock` | 재고 올리기 | `{ series_id, region, shop_name, quantity, level, seen_on, photo_path }` | `{ id }` | 로그인 |
+| GET | `/api/stock/:id` | 내가 올린 재고 하나 | 없음 | `{ stock }` | 올린 사람 |
+| PUT | `/api/stock/:id` | 재고 수정 | 재고 올리기와 같음 | `{ id }` | 올린 사람 |
+| DELETE | `/api/stock/:id` | 재고와 사진 삭제 | 없음 | `{ id }` | 올린 사람 |
+| GET | `/api/reviews` | 구매 후기 목록. 공개 후기와 내 후기만 | `?series=번호` 또는 `?mine=1` 중 하나 필요 | `{ reviews: [{ id, series_id, body, photo_path, photo_url, region, shop_name, bought_precision, bought_on, is_public, created_at, nickname, series, items, mine }] }` | 선택 |
+| POST | `/api/reviews` | 후기 쓰기. 산 구성품을 보유로 표시하고, 재고도 함께 올릴 수 있음 | `{ series_id, item_ids, body, photo_path, region, shop_name, bought_precision, bought_on, is_public, stock_quantity, stock_level }` | `{ id }` | 로그인 |
+| PUT | `/api/reviews/:id` | 후기 수정 | 후기 쓰기와 같음. 재고는 함께 올릴 수 없음 | `{ id }` | 쓴 사람 |
+| DELETE | `/api/reviews/:id` | 후기와 사진 삭제. 보유 표시는 남음 | 없음 | `{ id }` | 쓴 사람 |
+
+- 요청과 응답은 JSON이다. 실패하면 `{ message: "안내 글" }`과 상태 코드를 보낸다. 400은 잘못된 입력, 401은 로그인 필요, 403은 권한 없음, 404는 없거나 내 것이 아님, 409는 중복이거나 다른 곳에서 사용 중, 500은 서버 오류다.
+- 인증이 "선택"이면 로그인하지 않아도 볼 수 있고, 로그인하면 내 글인지(`mine`)도 알 수 있다.
+- `level`은 많음, 적음, 품절 중 하나이고, `quantity`와 함께 보낼 수 없다.
+- `bought_precision`은 `day`(정확히), `month`(대략), `unknown`(기억 안 남) 중 하나다.
+- 회원가입, 로그인, 사진 파일 올리기는 이 API를 거치지 않고 브라우저에서 Supabase Auth와 Storage로 바로 보낸다. 사진은 올린 뒤 받은 위치(`photo_path`)만 API로 보낸다.
 
 ---
 
