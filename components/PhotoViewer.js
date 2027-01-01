@@ -3,8 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { photoBoxClass, pressableBoxClass } from "@/components/ui";
 
-// 누르면 화면 가운데에 크게 뜨는 사진
-export default function PhotoViewer({ url, alt }) {
+// 누르면 화면 가운데에 크게 뜨는 사진. className은 사진 칸, imageClassName은 사진, iconClassName은 확장 아이콘의 크기와 자리이다.
+export default function PhotoViewer({
+  url,
+  alt,
+  className = "w-full rounded-2xl",
+  imageClassName = "w-full",
+  iconClassName = "right-2.5 bottom-2.5 size-8",
+}) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -12,11 +18,11 @@ export default function PhotoViewer({ url, alt }) {
         type="button"
         aria-label={`${alt} 크게 보기`}
         onClick={() => setOpen(true)}
-        className={`relative block w-full cursor-zoom-in overflow-hidden rounded-2xl ${photoBoxClass} ${pressableBoxClass}`}
+        className={`relative block shrink-0 cursor-zoom-in overflow-hidden ${className} ${photoBoxClass} ${pressableBoxClass}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- 올릴 때 이미 줄인 사진이다. */}
-        <img src={url} alt={alt} className="w-full" />
-        <ExpandIcon className="absolute right-2.5 bottom-2.5 size-8" />
+        <img src={url} alt={alt} loading="lazy" className={imageClassName} />
+        <ExpandIcon className={`absolute ${iconClassName}`} />
       </button>
       {open && <FullPhoto url={url} alt={alt} onClose={() => setOpen(false)} />}
     </>

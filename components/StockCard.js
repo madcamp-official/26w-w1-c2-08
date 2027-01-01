@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import PhotoViewer from "@/components/PhotoViewer";
 import { useSession } from "@/components/Session";
 import StockPhoto, { amountColor, seenColor } from "@/components/StockPhoto";
 import { cardLinkClass, EditDelete, linkCardClass, Tag } from "@/components/ui";
 import { request } from "@/lib/client";
-import { seenText, stockText } from "@/lib/format";
+import { isOld, seenText, stockText } from "@/lib/format";
 
 // 내가 올린 재고의 수정, 삭제 버튼. 다른 사람의 재고에는 나오지 않는다.
 function StockActions({ stock, onDeleted }) {
@@ -63,28 +64,32 @@ export default function StockCard({ stock, onWork, onGoodsType, onDeleted }) {
   );
 }
 
-// 시리즈 상세의 재고 한 줄. 사진을 누르면 크게 열린다.
+// 시리즈 상세의 재고 한 줄. 왼쪽에 사진, 그 옆에 매장과 남은 수량이 나온다. 사진을 누르면 크게 보인다.
 export function StockRow({ stock, onDeleted }) {
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-mute px-5 py-3.5 last:border-0">
-      <span className={`min-w-21 rounded-lg px-3 py-1 text-center text-[15px] font-semibold text-white ${amountColor(stock)}`}>
-        {stockText(stock)}
-      </span>
-      {stock.photo_url && (
-        <a href={stock.photo_url} target="_blank" rel="noreferrer" aria-label={`${stock.shop_name} 진열대 사진 크게 보기`}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- 올릴 때 이미 줄인 사진이다. */}
-          <img src={stock.photo_url} alt="" loading="lazy" className="size-11 rounded-lg object-cover" />
-        </a>
+    <li className="flex gap-4 border-b border-mute p-4 last:border-0 sm:gap-5 sm:p-5">
+      {stock.photo_url ? (
+        <PhotoViewer
+          url={stock.photo_url}
+          alt={`${stock.shop_name} 진열대 사진`}
+          className="size-26 self-start rounded-xl sm:size-30"
+          imageClassName={`size-full object-cover ${isOld(stock) ? "opacity-50 grayscale" : ""}`}
+          iconClassName="right-1.5 bottom-1.5 size-7"
+        />
+      ) : (
+        <span className="flex size-26 shrink-0 items-center justify-center rounded-xl bg-mute text-sm text-sub sm:size-30">사진 없음</span>
       )}
-      <span className="min-w-0 flex-[1_1_140px] font-semibold wrap-anywhere">
-        {stock.shop_name}, {stock.region}
-      </span>
-      <span className={`text-sm ${seenColor(stock)}`}>{seenText(stock)}</span>
-      {stock.mine && (
-        <div className="w-full">
-          <StockActions stock={stock} onDeleted={onDeleted} />
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-x-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-sm text-sub">{stock.region}</p>
+          <h3 className="text-[19px] leading-[27px] font-semibold wrap-anywhere">{stock.shop_name}</h3>
+          <p className={`mt-1.5 w-fit rounded-lg px-2.5 py-0.5 font-title text-[22px] leading-7 text-white ${amountColor(stock)}`}>
+            {stockText(stock)}
+          </p>
+          <p className={`mt-1.5 text-sm ${seenColor(stock)}`}>{seenText(stock)}</p>
         </div>
-      )}
+        <StockActions stock={stock} onDeleted={onDeleted} />
+      </div>
     </li>
   );
 }
