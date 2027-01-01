@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useSession } from "@/components/Session";
-import { buttonClass, Choices, CountInput, Field, inputClass, mainButtonClass, PhotoInput } from "@/components/ui";
+import { buttonClass, Choices, ClearableInput, CountInput, Field, inputClass, mainButtonClass, PhotoInput } from "@/components/ui";
 import { request, useData } from "@/lib/client";
 import { REGIONS, seenText, stockText, today, yesterday } from "@/lib/format";
 import { discardPhoto, uploadPhoto } from "@/lib/photo";
@@ -113,12 +113,12 @@ function StockForm({ old, seriesId = "" }) {
           </select>
         </Field>
         <Field label="매장 이름">
-          <input
+          <ClearableInput
+            label="매장 이름"
             value={values.shopName}
-            onChange={(e) => change({ shopName: e.target.value })}
+            onChange={(shopName) => change({ shopName })}
             maxLength={40}
             placeholder="예: 별별 굿즈샵"
-            className={inputClass}
           />
         </Field>
       </div>

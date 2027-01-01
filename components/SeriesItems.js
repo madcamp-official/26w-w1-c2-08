@@ -8,7 +8,7 @@ import { request } from "@/lib/client";
 export default function SeriesItems({ items }) {
   const { user, reloadUser, notify } = useSession();
 
-  // 방금 눌러서 아직 서버에 저장되지 않은 표시. 예: { 14: "owned", 15: null }
+  // 방금 눌러서 아직 서버에 저장되지 않은 표시. 예: { 14: { owned: true, wished: false } }
   const [changed, setChanged] = useState({});
   const [saving, setSaving] = useState(0); // 저장 중인 개수
   const queue = useRef(Promise.resolve());
@@ -21,13 +21,16 @@ export default function SeriesItems({ items }) {
     if (saving === 0) setChanged({});
   }
 
-  // 서버에 저장된 표시: "owned", "wish", 없으면 null
-  const savedStatus = (id) => (user?.owned_item_ids.includes(id) ? "owned" : user?.wish_item_ids.includes(id) ? "wish" : null);
+  // 서버에 저장된 표시. 보유와 위시는 따로라서 둘 다 true일 수 있다.
+  const savedMark = (id) => ({
+    owned: Boolean(user?.owned_item_ids.includes(id)),
+    wished: Boolean(user?.wish_item_ids.includes(id)),
+  });
 
   // 방금 누른 것이 있으면 그것을 먼저 보여준다. 그래서 저장을 기다리지 않고 바로 색이 바뀐다.
-  const statusOf = (item) => (item.id in changed ? changed[item.id] : savedStatus(item.id));
-  const isOwned = (item) => statusOf(item) === "owned";
-  const isWished = (item) => statusOf(item) === "wish";
+  const markOf = (item) => changed[item.id] ?? savedMark(item.id);
+  const isOwned = (item) => markOf(item).owned;
+  const isWished = (item) => markOf(item).wished;
 
   // filter는 조건이 true인 것만 남긴다. 그래서 길이가 곧 보유한 개수다.
   const ownedCount = items.filter(isOwned).length;
@@ -36,15 +39,14 @@ export default function SeriesItems({ items }) {
   // 완성률을 계산한다.
   const percent = Math.round(ownedCount / totalCount * 100);
 
-  // 표시를 저장한다. status에 "owned"나 "wish"를 주면 그렇게 표시하고, null을 주면 표시를 지운다.
-  function changeStatus(item, status) {
-    setChanged((old) => ({ ...old, [item.id]: status })); // 화면부터 바꾼다.
+  // 표시를 저장한다. mark는 { owned, wished }이고, 둘 다 false면 표시가 지워진다.
+  function changeMark(item, mark) {
+    setChanged((old) => ({ ...old, [item.id]: mark })); // 화면부터 바꾼다.
     setSaving((n) => n + 1);
     // 빠르게 여러 번 눌러도 누른 순서대로 저장되도록, 앞의 저장이 끝나면 이어서 보낸다.
     queue.current = queue.current.then(async () => {
       try {
-        if (status) await request(`/api/items/${item.id}/status`, "PUT", { status });
-        else await request(`/api/items/${item.id}/status`, "DELETE");
+        await request(`/api/items/${item.id}/status`, "PUT", mark);
       } catch (error) {
         notify(error.message);
       }
@@ -53,23 +55,9 @@ export default function SeriesItems({ items }) {
     });
   }
 
-  // 구성품을 눌렀을 때: 이미 보유했으면 표시를 지우고, 아니면 보유로 표시한다.
-  function toggleOwned(item) {
-    if(isOwned(item)){
-      changeStatus(item, null);
-    } else{
-      changeStatus(item, "owned");
-    }
-  }
-
-  // 하트를 눌렀을 때: 이미 위시면 표시를 지우고, 아니면 위시로 표시한다.
-  function toggleWish(item) {
-    if(isWished(item)){
-      changeStatus(item, null);
-    } else{
-      changeStatus(item, "wish");
-    }
-  }
+  // 구성품을 누르면 보유만, 하트를 누르면 위시만 바꾼다. 다른 하나는 그대로 둔다.
+  const toggleOwned = (item) => changeMark(item, { owned: !isOwned(item), wished: isWished(item) });
+  const toggleWish = (item) => changeMark(item, { owned: isOwned(item), wished: !isWished(item) });
 
   return (
     <section className="mt-8 rounded-2xl bg-white p-5">
@@ -100,21 +88,19 @@ export default function SeriesItems({ items }) {
             className={`flex min-h-11 items-center overflow-hidden rounded-xl ${isOwned(item) ? "bg-[#1b2036] text-white" : "bg-[#e9edf5]"}`}
           >
             {user ? (
-              <button type="button" aria-pressed={isOwned(item)} onClick={() => toggleOwned(item)} className="min-h-11 cursor-pointer px-4">
+              <button type="button" aria-pressed={isOwned(item)} onClick={() => toggleOwned(item)} className="min-h-11 cursor-pointer pl-4">
                 {item.name}
-                {isOwned(item) && " ✓"}
               </button>
             ) : (
               <span className="px-4">{item.name}</span>
             )}
-            {/* 이미 가진 것은 위시할 필요가 없어서 하트를 숨긴다. */}
-            {user && !isOwned(item) && (
+            {user && (
               <button
                 type="button"
                 aria-pressed={isWished(item)}
                 aria-label={`${item.name} 위시`}
                 onClick={() => toggleWish(item)}
-                className="min-h-11 min-w-11 cursor-pointer text-xl text-[#c8234a]"
+                className={`min-h-11 w-10 cursor-pointer text-xl ${isOwned(item) ? "text-[#ff9db0]" : "text-[#c8234a]"}`}
               >
                 {isWished(item) ? "♥" : "♡"}
               </button>

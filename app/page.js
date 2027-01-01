@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { cardLinkClass, linkCardClass } from "@/components/ui";
 import { seriesPhotoUrl } from "@/lib/photo";
 
 export default function Home() {
@@ -31,7 +32,7 @@ export default function Home() {
 
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {series?.map((s) => (
-          <li key={s.id} className="rounded-2xl bg-white p-5">
+          <li key={s.id} className={`${linkCardClass} rounded-2xl bg-white p-5`}>
             {s.photo_path && (
               // eslint-disable-next-line @next/next/no-img-element -- 올릴 때 이미 줄인 사진이다.
               <img src={seriesPhotoUrl(s.photo_path)} alt="" loading="lazy" className="mb-4 h-44 w-full rounded-xl object-cover" />
@@ -40,7 +41,7 @@ export default function Home() {
               {s.works.name} · {s.works.types.join(", ")}
             </p>
             <h2 className="mt-1 text-lg font-bold">
-              <Link href={`/series/${s.id}`} className="underline-offset-4 hover:underline">
+              <Link href={`/series/${s.id}`} className={cardLinkClass}>
                 {s.name}
               </Link>
             </h2>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useSession } from "@/components/Session";
 import StockCard from "@/components/StockCard";
-import { Choices, Field, buttonClass, inputClass, mainButtonClass } from "@/components/ui";
+import { Choices, ClearableInput, Field, buttonClass, inputClass, mainButtonClass } from "@/components/ui";
 import { useData } from "@/lib/client";
 import { isSoldOut, normalize, REGIONS, WORK_TYPES } from "@/lib/format";
 
@@ -53,13 +53,12 @@ export default function StockPage() {
       </div>
 
       <section aria-label="재고 거르기" className="mt-8 space-y-5 rounded-2xl bg-white p-5">
-        <input
+        <ClearableInput
           type="search"
-          aria-label="재고 검색"
+          label="재고 검색"
           placeholder="작품, 굿즈, 캐릭터, 매장 이름으로 검색"
           value={filter.text}
-          onChange={(e) => change({ text: e.target.value })}
-          className={inputClass}
+          onChange={(text) => change({ text })}
         />
         {works.length > 0 && (
           <Field group label={user ? "내 작품" : "작품"}>

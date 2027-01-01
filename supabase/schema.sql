@@ -47,7 +47,7 @@ create table public.items (
 );
 
 -- 3. 내 기록 ------------------------------------------------------------
--- 한 사람이 구성품 하나에 표시를 하나만 가진다. 그래서 보유로 바꾸면 위시는 저절로 사라진다.
+-- 한 사람이 구성품 하나에 한 줄만 가진다. 보유해도 위시가 남도록 keep-wish.sql이 wished 칸을 더한다.
 -- items를 지울 때 cascade를 쓰지 않아서, 누군가 표시한 구성품은 지워지지 않는다.
 create table public.user_items (
   user_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,

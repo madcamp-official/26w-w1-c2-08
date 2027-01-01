@@ -7,7 +7,7 @@ export const GET = route(
     const [profile, marks, favorites, registered] = (
       await Promise.all([
         db.from("profiles").select("id, nickname").eq("id", userId).maybeSingle(),
-        db.from("user_items").select("item_id, status, items(series(works(id, name)))"),
+        db.from("user_items").select("item_id, status, wished, items(series(works(id, name)))"),
         db.from("favorite_works").select("works(id, name)"),
         db.from("series").select("id, works(id, name)").eq("created_by", userId),
       ])
@@ -21,7 +21,7 @@ export const GET = route(
         ...profile,
         works: [...new Map(works.map((w) => [w.id, w])).values()],
         owned_item_ids: marks.filter((m) => m.status === "owned").map((m) => m.item_id),
-        wish_item_ids: marks.filter((m) => m.status === "wish").map((m) => m.item_id),
+        wish_item_ids: marks.filter((m) => m.wished || m.status === "wish").map((m) => m.item_id),
         series_ids: registered.map((s) => s.id),
       },
     };
