@@ -3,14 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { photoBoxClass, pressableBoxClass } from "@/components/ui";
 
-// 누르면 화면 가운데에 크게 뜨는 사진. className은 사진 칸, imageClassName은 사진, iconClassName은 확장 아이콘의 크기와 자리이다.
-export default function PhotoViewer({
-  url,
-  alt,
-  className = "w-full rounded-2xl",
-  imageClassName = "w-full",
-  iconClassName = "right-2.5 bottom-2.5 size-8",
-}) {
+// 어디를 눌러도 화면 가운데에 크게 뜨는 사진. className은 사진 칸, imageClassName은 사진, iconClassName은 확장 아이콘의 크기와 자리이다.
+export default function PhotoViewer({ url, alt, className, imageClassName, iconClassName }) {
   const [open, setOpen] = useState(false);
   return (
     <>

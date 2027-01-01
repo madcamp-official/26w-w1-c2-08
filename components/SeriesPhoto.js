@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import PhotoViewer from "@/components/PhotoViewer";
+import { ExpandIcon, FullPhoto } from "@/components/PhotoViewer";
 import { useSession } from "@/components/Session";
-import { buttonClass, mainButtonClass, PhotoInput } from "@/components/ui";
+import { buttonClass, mainButtonClass, photoBoxClass, PhotoInput } from "@/components/ui";
 import { request } from "@/lib/client";
 import { discardPhoto, seriesPhotoUrl, uploadPhoto } from "@/lib/photo";
 
@@ -12,6 +12,8 @@ export default function SeriesPhoto({ series, canEdit, onSaved }) {
   const { notify } = useSession();
   const [photo, setPhoto] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [viewing, setViewing] = useState(false);
+  const alt = `${series.name} 사진`;
   const savedUrl = series.photo_path && seriesPhotoUrl(series.photo_path);
 
   async function save() {
@@ -33,7 +35,22 @@ export default function SeriesPhoto({ series, canEdit, onSaved }) {
 
   return (
     <>
-      {savedUrl && <PhotoViewer url={savedUrl} alt={`${series.name} 사진`} />}
+      {savedUrl && (
+        // 오른쪽 아래의 확장 아이콘을 눌렀을 때만 크게 보인다.
+        <div className={`relative overflow-hidden rounded-2xl ${photoBoxClass}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- 올릴 때 이미 줄인 사진이다. */}
+          <img src={savedUrl} alt={alt} className="w-full" />
+          <button
+            type="button"
+            aria-label={`${alt} 크게 보기`}
+            onClick={() => setViewing(true)}
+            className="group/expand absolute right-1 bottom-1 flex size-11 cursor-pointer items-center justify-center"
+          >
+            <ExpandIcon className="size-8" />
+          </button>
+        </div>
+      )}
+      {viewing && <FullPhoto url={savedUrl} alt={alt} onClose={() => setViewing(false)} />}
       {canEdit && (
         <div className="rounded-2xl bg-white p-5">
           <PhotoInput
