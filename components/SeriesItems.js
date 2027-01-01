@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { useSession } from "@/components/Session";
 import { request } from "@/lib/client";
 
@@ -7,9 +8,26 @@ import { request } from "@/lib/client";
 export default function SeriesItems({ items }) {
   const { user, reloadUser, notify } = useSession();
 
-  // 이 구성품이 내 보유(위시) 목록에 있으면 true
-  const isOwned = (item) => Boolean(user?.owned_item_ids.includes(item.id));
-  const isWished = (item) => Boolean(user?.wish_item_ids.includes(item.id));
+  // 방금 눌러서 아직 서버에 저장되지 않은 표시. 예: { 14: "owned", 15: null }
+  const [changed, setChanged] = useState({});
+  const [saving, setSaving] = useState(0); // 저장 중인 개수
+  const queue = useRef(Promise.resolve());
+
+  // 서버의 내용을 새로 받았고 저장도 모두 끝났으면, 이제 서버의 내용을 보여준다.
+  // 저장에 실패한 표시는 이때 원래대로 돌아온다.
+  const [seenUser, setSeenUser] = useState(user);
+  if (user !== seenUser) {
+    setSeenUser(user);
+    if (saving === 0) setChanged({});
+  }
+
+  // 서버에 저장된 표시: "owned", "wish", 없으면 null
+  const savedStatus = (id) => (user?.owned_item_ids.includes(id) ? "owned" : user?.wish_item_ids.includes(id) ? "wish" : null);
+
+  // 방금 누른 것이 있으면 그것을 먼저 보여준다. 그래서 저장을 기다리지 않고 바로 색이 바뀐다.
+  const statusOf = (item) => (item.id in changed ? changed[item.id] : savedStatus(item.id));
+  const isOwned = (item) => statusOf(item) === "owned";
+  const isWished = (item) => statusOf(item) === "wish";
 
   // filter는 조건이 true인 것만 남긴다. 그래서 길이가 곧 보유한 개수다.
   const ownedCount = items.filter(isOwned).length;
@@ -19,17 +37,23 @@ export default function SeriesItems({ items }) {
   const percent = Math.round(ownedCount / totalCount * 100);
 
   // 표시를 저장한다. status에 "owned"나 "wish"를 주면 그렇게 표시하고, null을 주면 표시를 지운다.
-  async function changeStatus(item, status) {
-    try {
-      if (status) await request(`/api/items/${item.id}/status`, "PUT", { status });
-      else await request(`/api/items/${item.id}/status`, "DELETE");
-      reloadUser(); // 내 정보를 다시 읽어야 버튼 색과 완성률이 바뀐다.
-    } catch (error) {
-      notify(error.message);
-    }
+  function changeStatus(item, status) {
+    setChanged((old) => ({ ...old, [item.id]: status })); // 화면부터 바꾼다.
+    setSaving((n) => n + 1);
+    // 빠르게 여러 번 눌러도 누른 순서대로 저장되도록, 앞의 저장이 끝나면 이어서 보낸다.
+    queue.current = queue.current.then(async () => {
+      try {
+        if (status) await request(`/api/items/${item.id}/status`, "PUT", { status });
+        else await request(`/api/items/${item.id}/status`, "DELETE");
+      } catch (error) {
+        notify(error.message);
+      }
+      setSaving((n) => n - 1);
+      reloadUser();
+    });
   }
 
-  // 구성품을 눌렀을 때: 이미 보유했으면 표시를 지우고, 아니면 보유로 표시하세요.
+  // 구성품을 눌렀을 때: 이미 보유했으면 표시를 지우고, 아니면 보유로 표시한다.
   function toggleOwned(item) {
     if(isOwned(item)){
       changeStatus(item, null);
@@ -38,7 +62,7 @@ export default function SeriesItems({ items }) {
     }
   }
 
-  // 하트를 눌렀을 때: 이미 위시면 표시를 지우고, 아니면 위시로 표시하세요.
+  // 하트를 눌렀을 때: 이미 위시면 표시를 지우고, 아니면 위시로 표시한다.
   function toggleWish(item) {
     if(isWished(item)){
       changeStatus(item, null);
