@@ -6,7 +6,7 @@ export async function GET() {
     // works(...)와 items(...)는 외래 키로 이어진 테이블을 한 번에 함께 가져온다.
     const { data, error } = await getSupabase()
       .from("series")
-      .select("id, name, goods_type, price, currency, works(name, types), items(id, name, sort_order)")
+      .select("id, name, goods_type, price, currency, photo_path, works(name, types), items(id, name, sort_order)")
       .order("id", { ascending: false })
       .order("sort_order", { referencedTable: "items" });
     if (error) throw error;

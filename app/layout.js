@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import Header from "@/components/Header";
+import { SessionProvider } from "@/components/Session";
 import "./globals.css";
 
 export const metadata = {
@@ -8,7 +11,14 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body>
+        <SessionProvider>
+          <Suspense>
+            <Header />
+          </Suspense>
+          {children}
+        </SessionProvider>
+      </body>
     </html>
   );
 }

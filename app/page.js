@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { seriesPhotoUrl } from "@/lib/photo";
 
 export default function Home() {
   // null은 "아직 안 받음", 빈 배열은 "받았는데 없음"이다. 둘을 구분해야 안내 글이 맞게 나온다.
@@ -30,10 +32,18 @@ export default function Home() {
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {series?.map((s) => (
           <li key={s.id} className="rounded-2xl bg-white p-5">
+            {s.photo_path && (
+              // eslint-disable-next-line @next/next/no-img-element -- 올릴 때 이미 줄인 사진이다.
+              <img src={seriesPhotoUrl(s.photo_path)} alt="" loading="lazy" className="mb-4 h-44 w-full rounded-xl object-cover" />
+            )}
             <p className="text-sm text-[#535B73]">
               {s.works.name} · {s.works.types.join(", ")}
             </p>
-            <h2 className="mt-1 text-lg font-bold">{s.name}</h2>
+            <h2 className="mt-1 text-lg font-bold">
+              <Link href={`/series/${s.id}`} className="underline-offset-4 hover:underline">
+                {s.name}
+              </Link>
+            </h2>
             <p className="mt-1 text-sm">
               {s.goods_type} · 전 {s.items.length}종
               {s.price !== null && ` · ${s.price.toLocaleString("ko-KR")}${s.currency}`}
