@@ -1,11 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
+import ItemArt from "@/components/ItemArt";
 import { useSession } from "@/components/Session";
 import { request } from "@/lib/client";
 
 // 시리즈 상세의 구성품: 완성률, 보유 버튼, 위시 하트
-export default function SeriesItems({ items }) {
+export default function SeriesItems({ items, goodsType }) {
   const { user, reloadUser, notify } = useSession();
 
   // 방금 눌러서 아직 서버에 저장되지 않은 표시. 예: { 14: { owned: true, wished: false } }
@@ -60,53 +61,72 @@ export default function SeriesItems({ items }) {
   const toggleWish = (item) => changeMark(item, { owned: isOwned(item), wished: !isWished(item) });
 
   return (
-    <section className="mt-8 rounded-2xl bg-white p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold">구성품</h2>
-        {user && (
-          <p>
-            {ownedCount} / {totalCount}종 · <strong>{percent}%</strong>
-          </p>
-        )}
-      </div>
-
+    <section aria-label="구성품">
       {user ? (
-        <>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#e9edf5]">
-            <div className="h-full bg-[#c8234a] transition-[width]" style={{ width: `${percent}%` }} />
+        <div className="rounded-2xl bg-ink p-6 text-white">
+          <p className="flex items-center justify-between gap-2">
+            <span className="font-semibold">내 완성률</span>
+            <span className="text-sm text-[#c3cae0]">나만 볼 수 있어요</span>
+          </p>
+          <div className="mt-2 flex items-end justify-between gap-2">
+            <strong className="font-title text-[64px] leading-[72px] font-normal">{percent}%</strong>
+            <p className="pb-1 text-right">
+              {ownedCount}종 보유
+              <span className="block text-[15px] text-[#ff9db0]">
+                {totalCount - ownedCount}종 남음, 위시 {items.filter(isWished).length}종
+              </span>
+            </p>
           </div>
-          <p className="mt-3 text-sm text-[#535B73]">가진 것을 누르면 보유로 표시돼요. 갖고 싶은 것은 하트를 누르세요.</p>
-        </>
+          {/* 구성품 하나가 막대 한 칸이다. */}
+          <div aria-hidden="true" className={`mt-3 flex ${totalCount > 16 ? "gap-px" : "gap-1"}`}>
+            {items.map((item, i) => (
+              <span key={item.id} className={`h-3 flex-1 rounded-[3px] ${i < ownedCount ? "bg-[#ff6b88]" : "bg-[#434b68]"}`} />
+            ))}
+          </div>
+        </div>
       ) : (
-        <p className="mt-2 text-sm text-[#535B73]">로그인하면 가진 것을 표시하고 완성률을 볼 수 있어요.</p>
+        <p className="rounded-2xl bg-white p-5">로그인하면 가진 것을 표시하고 완성률을 볼 수 있어요.</p>
       )}
+      {user && <p className="mt-5 text-[15px] text-sub">가진 굿즈를 누르고, 갖고 싶은 굿즈에는 하트를 눌러요.</p>}
 
-      <ul className="mt-3 flex flex-wrap gap-2">
-        {items.map((item) => (
-          <li
-            key={item.id}
-            className={`flex min-h-11 items-center overflow-hidden rounded-xl ${isOwned(item) ? "bg-[#1b2036] text-white" : "bg-[#e9edf5]"}`}
-          >
-            {user ? (
-              <button type="button" aria-pressed={isOwned(item)} onClick={() => toggleOwned(item)} className="min-h-11 cursor-pointer pl-4">
-                {item.name}
-              </button>
-            ) : (
-              <span className="px-4">{item.name}</span>
-            )}
-            {user && (
-              <button
-                type="button"
-                aria-pressed={isWished(item)}
-                aria-label={`${item.name} 위시`}
-                onClick={() => toggleWish(item)}
-                className={`min-h-11 w-10 cursor-pointer text-xl ${isOwned(item) ? "text-[#ff9db0]" : "text-[#c8234a]"}`}
-              >
-                {isWished(item) ? "♥" : "♡"}
-              </button>
-            )}
-          </li>
-        ))}
+      {/* 가진 것은 흰 칸에 색 있는 그림, 아직 없는 것은 점선 칸에 회색 그림으로 나온다. */}
+      <ul className="mt-4 grid grid-cols-4 gap-2.5">
+        {items.map((item, i) => {
+          const on = !user || isOwned(item);
+          const tileClass = `flex h-full w-full flex-col items-center justify-end gap-1 rounded-xl border-2 px-1 pt-7 pb-2 text-sm font-medium ${
+            on ? "border-white bg-white" : "border-dashed border-[#9aa3b8] bg-mute"
+          }`;
+          const content = (
+            <>
+              <ItemArt name={item.name} index={i} goodsType={goodsType} on={on} className="w-13" />
+              <span className="w-full text-center leading-5 wrap-anywhere">{item.name}</span>
+            </>
+          );
+          return (
+            <li key={item.id} className="relative">
+              {user ? (
+                <button type="button" aria-pressed={isOwned(item)} onClick={() => toggleOwned(item)} className={`${tileClass} cursor-pointer`}>
+                  {content}
+                </button>
+              ) : (
+                <div className={tileClass}>{content}</div>
+              )}
+              {user && (
+                <button
+                  type="button"
+                  aria-pressed={isWished(item)}
+                  aria-label={`${item.name} 위시`}
+                  onClick={() => toggleWish(item)}
+                  className="absolute top-0 right-0 flex size-9 cursor-pointer items-center justify-center text-pink"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[22px]" fill={isWished(item) ? "currentColor" : "#FFFFFF"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+                    <path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z" />
+                  </svg>
+                </button>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

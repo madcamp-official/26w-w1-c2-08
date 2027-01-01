@@ -3,9 +3,20 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useSession } from "@/components/Session";
-import { buttonClass, Choices, ClearableInput, CountInput, Field, inputClass, mainButtonClass, PhotoInput } from "@/components/ui";
+import StockPhoto, { seenColor } from "@/components/StockPhoto";
+import {
+  buttonClass,
+  Choices,
+  ClearableInput,
+  CountInput,
+  Field,
+  inputClass,
+  mainButtonClass,
+  panelClass,
+  PhotoInput,
+} from "@/components/ui";
 import { request, useData } from "@/lib/client";
-import { REGIONS, seenText, stockText, today, yesterday } from "@/lib/format";
+import { REGIONS, seenText, today, yesterday } from "@/lib/format";
 import { discardPhoto, uploadPhoto } from "@/lib/photo";
 
 export function NewStock() {
@@ -17,7 +28,7 @@ export function NewStock() {
 
 export function EditStock({ id }) {
   const { data, error } = useData(`/api/stock/${id}`);
-  if (!data) return <p className="mt-8">{error ?? "불러오는 중이에요."}</p>;
+  if (!data) return <p className="mt-7 text-sub">{error ?? "불러오는 중이에요."}</p>;
   return <StockForm old={data.stock} />;
 }
 
@@ -40,19 +51,21 @@ function StockForm({ old, seriesId = "" }) {
   const { notify } = useSession();
   const { data, error } = useData("/api/series");
   const [values, setValues] = useState(
-    old ? fromOld(old) : { seriesId, region: REGIONS[0], shopName: "", amount: "", count: "", day: "today", otherDate: "" }
+    old ? fromOld(old) : { seriesId, region: REGIONS[0], shopName: "", amount: "", count: "", day: "today", otherDate: "" },
   );
   const [photo, setPhoto] = useState(null);
   const [busy, setBusy] = useState(false);
   const change = (changed) => setValues({ ...values, ...changed });
 
-  if (!data) return <p className="mt-8">{error ?? "불러오는 중이에요."}</p>;
+  if (!data) return <p className="mt-7 text-sub">{error ?? "불러오는 중이에요."}</p>;
 
   const series = data.series.find((s) => String(s.id) === values.seriesId);
   const seenOn = { today: today(), yesterday: yesterday(), other: values.otherDate }[values.day];
   const quantity = values.amount === "count" && values.count ? Number(values.count) : null;
   const level = values.amount && values.amount !== "count" ? values.amount : null;
   const hasPhoto = Boolean(photo || old?.photo_path);
+
+  const preview = { quantity, level, seen_on: seenOn || today(), created_at: old?.created_at ?? new Date() };
 
   // 아직 올릴 수 없는 이유. 없으면 빈 글자다.
   let missing = "";
@@ -93,94 +106,115 @@ function StockForm({ old, seriesId = "" }) {
   }
 
   return (
-    <form onSubmit={save} className="mt-8 space-y-6 rounded-2xl bg-white p-5">
-      <Field label="시리즈" hint="찾는 시리즈가 없으면 도감에 먼저 등록해 주세요.">
-        <select value={values.seriesId} onChange={(e) => change({ seriesId: e.target.value })} className={inputClass}>
-          <option value="">시리즈 고르기</option>
-          {data.series.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.works.name} {s.name}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
-        <Field label="지역">
-          <select value={values.region} onChange={(e) => change({ region: e.target.value })} className={inputClass}>
-            {[...new Set([...REGIONS, values.region])].map((region) => (
-              <option key={region}>{region}</option>
+    <div className="mt-7 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <form onSubmit={save} className={`${panelClass} space-y-5`}>
+        <Field label="시리즈" hint="찾는 시리즈가 없으면 도감에 먼저 등록해 주세요.">
+          <select value={values.seriesId} onChange={(e) => change({ seriesId: e.target.value })} className={inputClass}>
+            <option value="">시리즈 고르기</option>
+            {data.series.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.works.name} {s.name}
+              </option>
             ))}
           </select>
         </Field>
-        <Field label="매장 이름">
-          <ClearableInput
-            label="매장 이름"
-            value={values.shopName}
-            onChange={(shopName) => change({ shopName })}
-            maxLength={40}
-            placeholder="예: 별별 굿즈샵"
-          />
+        <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
+          <Field label="지역">
+            <select value={values.region} onChange={(e) => change({ region: e.target.value })} className={inputClass}>
+              {[...new Set([...REGIONS, values.region])].map((region) => (
+                <option key={region}>{region}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="매장 이름">
+            <ClearableInput
+              label="매장 이름"
+              value={values.shopName}
+              onChange={(shopName) => change({ shopName })}
+              maxLength={40}
+              placeholder="예: 별별 굿즈샵"
+            />
+          </Field>
+        </div>
+        <Field group label="남은 수량">
+          <Choices
+            options={[
+              ["count", "개수 적기"],
+              ["많음", "많음"],
+              ["적음", "적음"],
+              ["품절", "품절"],
+            ]}
+            selected={(value) => value === values.amount}
+            onPick={(value) => change({ amount: value === values.amount ? "" : value })}
+          >
+            {values.amount === "count" && <CountInput value={values.count} onChange={(count) => change({ count })} />}
+          </Choices>
         </Field>
-      </div>
-      <Field group label="남은 수량">
-        <Choices
-          options={[
-            ["count", "개수 적기"],
-            ["많음", "많음"],
-            ["적음", "적음"],
-            ["품절", "품절"],
-          ]}
-          selected={(value) => value === values.amount}
-          onPick={(value) => change({ amount: value === values.amount ? "" : value })}
+        <Field group label="며칠에 봤나요?" hint="올린 시각은 자동으로 저장돼요.">
+          <Choices
+            options={[
+              ["today", "오늘"],
+              ["yesterday", "어제"],
+              ["other", "다른 날"],
+            ]}
+            selected={(value) => value === values.day}
+            onPick={(day) => change({ day })}
+          >
+            {values.day === "other" && (
+              <input
+                type="date"
+                aria-label="본 날짜"
+                max={today()}
+                value={values.otherDate}
+                onChange={(e) => change({ otherDate: e.target.value })}
+                className={`${inputClass} max-w-44`}
+              />
+            )}
+          </Choices>
+        </Field>
+        <PhotoInput
+          label="진열대 사진"
+          photo={photo}
+          savedUrl={old?.photo_url}
+          onPick={setPhoto}
+          hint="찍어도 되는 매장인지 확인하고, 다른 손님의 얼굴은 나오지 않게 해 주세요. 사진에 담긴 위치 정보는 지우고 올려요."
         />
-        {values.amount === "count" && <CountInput value={values.count} onChange={(count) => change({ count })} />}
-      </Field>
-      <Field group label="본 날" hint="올린 시각은 자동으로 저장돼요.">
-        <Choices
-          options={[
-            ["today", "오늘"],
-            ["yesterday", "어제"],
-            ["other", "다른 날"],
-          ]}
-          selected={(value) => value === values.day}
-          onPick={(day) => change({ day })}
-        />
-        {values.day === "other" && (
-          <input
-            type="date"
-            aria-label="본 날짜"
-            max={today()}
-            value={values.otherDate}
-            onChange={(e) => change({ otherDate: e.target.value })}
-            className={`${inputClass} mt-2 max-w-52`}
-          />
-        )}
-      </Field>
-      <PhotoInput
-        label="진열대 사진"
-        photo={photo}
-        savedUrl={old?.photo_url}
-        onPick={setPhoto}
-        hint="찍어도 되는 매장인지 확인하고, 다른 손님의 얼굴은 나오지 않게 해 주세요. 사진에 담긴 위치 정보는 지우고 올려요."
-      />
 
-      <div aria-live="polite" className="rounded-xl bg-[#e9edf5] p-4">
-        <p className="text-sm text-[#535B73]">{missing || "이렇게 올라가요"}</p>
-        {!missing && (
-          <p className="mt-1">
-            <b>{stockText({ quantity, level })}</b> · {series.works.name} {series.name} · {values.region} {values.shopName} ·{" "}
-            {seenText({ seen_on: seenOn, created_at: old?.created_at ?? new Date() })}
-          </p>
-        )}
-      </div>
-      <div className="flex gap-2">
-        <button disabled={Boolean(missing) || busy} className={mainButtonClass}>
-          {busy ? "저장하는 중" : old ? "저장" : "올리기"}
-        </button>
-        <button type="button" onClick={leave} className={buttonClass}>
-          취소
-        </button>
-      </div>
-    </form>
+        <div className="flex flex-wrap items-center gap-2">
+          <button disabled={Boolean(missing) || busy} className={mainButtonClass}>
+            {busy ? "저장하는 중" : old ? "저장" : "올리기"}
+          </button>
+          <button type="button" onClick={leave} className={buttonClass}>
+            취소
+          </button>
+          <span aria-live="polite" className="text-sm text-sub">
+            {missing}
+          </span>
+        </div>
+      </form>
+
+      {/* 저장하면 매장 재고에 이렇게 나온다. */}
+      <aside aria-label="미리 보기">
+        <p className="text-[15px] text-sub">이렇게 보여요</p>
+        <div className="mt-2 overflow-hidden rounded-2xl bg-white">
+          <StockPhoto
+            stock={preview}
+            url={photo?.url ?? old?.photo_url}
+            alt="고른 진열대 사진"
+            amount={quantity === null && !level && !hasPhoto ? "남은 수량" : undefined}
+          />
+          <div className="px-5 pt-3 pb-4">
+            <p className={`text-sm font-semibold ${seenColor(preview)}`}>{seenText(preview)}</p>
+            <p className="mt-0.5 text-lg font-semibold wrap-anywhere">
+              {series ? `${series.works.name} ${series.name}` : "시리즈를 골라 주세요"}
+            </p>
+            <p className="text-[15px] wrap-anywhere">
+              {values.shopName.trim() || "매장 이름"}, {values.region}
+            </p>
+          </div>
+        </div>
+        <p className="mt-3 text-sm text-sub">재고 정보는 모두에게 보여요. 같은 매장의 같은 굿즈는 가장 새 정보만 보여요.</p>
+      </aside>
+    </div>
   );
 }

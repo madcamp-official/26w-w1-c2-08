@@ -15,22 +15,29 @@ export default function SeriesDetail({ id }) {
   const series = data.series.find((s) => String(s.id) === id);
   if (!series) return <p>없는 시리즈예요.</p>;
 
+  const mine = Boolean(user?.series_ids.includes(series.id));
+
   return (
     <>
-      <p className="text-[#535B73]">
-        {series.works.name} · {series.works.types.join(", ")}
-      </p>
-      <h1 className="mt-1 text-3xl font-bold">{series.name}</h1>
-      <p className="mt-2">
-        {series.goods_type} · 전 {series.items.length}종
+      <p className="font-title text-2xl text-sub">{series.works.name}</p>
+      <h1>{series.name}</h1>
+      <p className="mt-1.5 text-sub">
+        {series.works.types.join(", ")} · {series.goods_type} · 전 {series.items.length}종
         {series.price !== null && ` · ${series.price.toLocaleString("ko-KR")}${series.currency}`}
+        {mine && " · 내가 등록한 시리즈예요"}
       </p>
-      <SeriesPhoto series={series} canEdit={Boolean(user?.series_ids.includes(series.id))} onSaved={reload} />
 
-      <SeriesItems items={series.items} />
-
-      <SeriesStock seriesId={series.id} />
-      <SeriesReviews series={series} onSaved={reloadUser} />
+      {/* PC에서는 왼쪽에 내 완성률과 구성품, 오른쪽에 재고와 후기가 나온다. 휴대폰에서는 위아래로 이어진다. */}
+      <div className="mt-7 grid items-start gap-8 lg:grid-cols-[340px_minmax(0,1fr)]">
+        <div className="space-y-6">
+          <SeriesItems items={series.items} goodsType={series.goods_type} />
+          <SeriesPhoto series={series} canEdit={mine} onSaved={reload} />
+        </div>
+        <div className="min-w-0 space-y-8">
+          <SeriesStock seriesId={series.id} />
+          <SeriesReviews series={series} onSaved={reloadUser} />
+        </div>
+      </div>
     </>
   );
 }

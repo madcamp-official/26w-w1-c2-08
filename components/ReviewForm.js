@@ -87,15 +87,27 @@ export default function ReviewForm({ series, old, onSaved, onClose }) {
   }
 
   return (
-    <form onSubmit={save} aria-label={old ? "구매 후기 수정" : "구매 후기 쓰기"} className="mt-4 space-y-6 rounded-2xl bg-white p-5">
-      <Field group label="산 구성품" hint="고른 구성품은 보유로 표시돼요.">
+    <form
+      onSubmit={save}
+      aria-label={old ? "구매 후기 수정" : "구매 후기 쓰기"}
+      className="mt-3 space-y-5 rounded-2xl border-2 border-ink bg-white p-5 sm:p-6"
+    >
+      <h2>{old ? "구매 후기 수정" : "구매 후기 쓰기"}</h2>
+      <Field group label="무엇을 샀나요?" hint="고른 구성품은 보유로 표시돼요.">
         <Choices
+          round
           options={series.items.map((item) => [item.id, item.name])}
           selected={(id) => values.itemIds.includes(id)}
           onPick={toggleItem}
         />
       </Field>
-      <PhotoInput label="굿즈 사진" photo={photo} savedUrl={old?.photo_url} onPick={setPhoto} hint="사진에 담긴 위치 정보는 지우고 올려요." />
+      <PhotoInput
+        label="굿즈 사진"
+        photo={photo}
+        savedUrl={old?.photo_url}
+        onPick={setPhoto}
+        hint="사진에 담긴 위치 정보는 지우고 올려요."
+      />
       <Field label="후기">
         <ClearableInput
           as="textarea"
@@ -125,7 +137,7 @@ export default function ReviewForm({ series, old, onSaved, onClose }) {
           />
         </Field>
       </div>
-      <Field group label="산 날짜">
+      <Field group label="언제 샀나요?">
         <Choices
           options={[
             ["day", "정확히"],
@@ -134,20 +146,21 @@ export default function ReviewForm({ series, old, onSaved, onClose }) {
           ]}
           selected={(value) => value === values.precision}
           onPick={(precision) => change({ precision })}
-        />
-        {values.precision === "day" && (
-          <input
-            type="date"
-            aria-label="산 날"
-            max={today()}
-            value={values.day}
-            onChange={(e) => change({ day: e.target.value })}
-            className={`${inputClass} mt-2 max-w-52`}
-          />
-        )}
-        {values.precision === "month" && <MonthInput value={values.month} onChange={(month) => change({ month })} />}
+        >
+          {values.precision === "day" && (
+            <input
+              type="date"
+              aria-label="산 날"
+              max={today()}
+              value={values.day}
+              onChange={(e) => change({ day: e.target.value })}
+              className={`${inputClass} max-w-44`}
+            />
+          )}
+          {values.precision === "month" && <MonthInput value={values.month} onChange={(month) => change({ month })} />}
+        </Choices>
       </Field>
-      <Field group label="공개 설정">
+      <Field group label="누가 볼 수 있나요?">
         <Choices
           options={[
             [true, "공개"],
@@ -158,26 +171,29 @@ export default function ReviewForm({ series, old, onSaved, onClose }) {
         />
       </Field>
       {canAddStock && (
-        <Field group label="매장에 얼마나 남았나요? (골라도 되고 안 골라도 돼요)" hint="고르면 매장 재고에도 함께 올라가요.">
-          <Choices
-            options={[
-              ["count", "개수 적기"],
-              ["많음", "많음"],
-              ["적음", "적음"],
-              ["품절", "품절"],
-            ]}
-            selected={(value) => value === values.stockAmount}
-            onPick={(value) => change({ stockAmount: value === values.stockAmount ? "" : value })}
-          />
-          {values.stockAmount === "count" && <CountInput value={values.stockCount} onChange={(stockCount) => change({ stockCount })} />}
-        </Field>
+        <div className="rounded-xl bg-bg p-4">
+          <Field group label="매장에 얼마나 남아 있었나요? (선택)" hint="고르면 매장 재고에도 함께 올라가요.">
+            <Choices
+              options={[
+                ["count", "개수 적기"],
+                ["많음", "많음"],
+                ["적음", "적음"],
+                ["품절", "품절"],
+              ]}
+              selected={(value) => value === values.stockAmount}
+              onPick={(value) => change({ stockAmount: value === values.stockAmount ? "" : value })}
+            >
+              {values.stockAmount === "count" && <CountInput value={values.stockCount} onChange={(stockCount) => change({ stockCount })} />}
+            </Choices>
+          </Field>
+        </div>
       )}
 
-      <p aria-live="polite" className="text-sm text-[#535B73]">
+      <p aria-live="polite" className="text-sm text-sub">
         {missing}
       </p>
       {message && (
-        <p role="alert" className="font-bold">
+        <p role="alert" className="text-sm font-medium text-danger">
           {message}
         </p>
       )}
@@ -204,7 +220,7 @@ function MonthInput({ value, onChange }) {
     onChange(newMonth ? `${newYear}-${newMonth}` : "");
   }
   return (
-    <div className="mt-2 flex gap-2">
+    <div className="flex gap-2">
       <select aria-label="산 연도" value={year} onChange={(e) => pick(e.target.value, month)} className={`${inputClass} max-w-32`}>
         {Array.from({ length: 15 }, (_, i) => String(thisYear - i)).map((y) => (
           <option key={y} value={y}>
