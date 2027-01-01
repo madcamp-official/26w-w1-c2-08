@@ -31,13 +31,8 @@ export default function SeriesPhoto({ series, canEdit, onSaved }) {
   }
 
   if (!canEdit) {
-    if (!savedUrl) return null;
-    return (
-      <div className="rounded-2xl bg-white p-3">
-        {/* eslint-disable-next-line @next/next/no-img-element -- 올릴 때 이미 줄인 사진이다. */}
-        <img src={savedUrl} alt={`${series.name} 사진`} className="w-full rounded-lg" />
-      </div>
-    );
+    // eslint-disable-next-line @next/next/no-img-element -- 올릴 때 이미 줄인 사진이다.
+    return savedUrl ? <img src={savedUrl} alt={`${series.name} 사진`} className="w-full rounded-2xl" /> : null;
   }
   return (
     <div className="rounded-2xl bg-white p-5">

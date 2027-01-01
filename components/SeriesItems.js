@@ -89,17 +89,16 @@ export default function SeriesItems({ items, goodsType }) {
       )}
       {user && <p className="mt-5 text-[15px] text-sub">가진 굿즈를 누르고, 갖고 싶은 굿즈에는 하트를 눌러요.</p>}
 
-      {/* 가진 것은 흰 칸에 색 있는 그림, 아직 없는 것은 점선 칸에 회색 그림으로 나온다. 등록한 사진이 있으면 그림 대신 사진이 나온다. */}
+      {/* 사진이 칸의 위쪽과 양옆을 꽉 채우고, 이름은 아래에 나온다. 등록한 사진이 없으면 캐릭터를 그린다.
+          가진 것은 색 있는 사진과 흰 이름 칸, 아직 없는 것은 회색 사진과 회색 이름 칸으로 나온다. */}
       <ul className="mt-4 grid grid-cols-4 gap-2.5">
         {items.map((item, i) => {
           const on = !user || isOwned(item);
-          const tileClass = `flex h-full w-full flex-col items-center justify-end gap-1 rounded-xl border-2 px-1 pt-7 pb-2 text-sm font-medium ${
-            on ? "border-white bg-white" : "border-dashed border-[#9aa3b8] bg-mute"
-          }`;
+          const tileClass = `flex h-full w-full flex-col overflow-hidden rounded-xl text-sm font-medium ${on ? "bg-white" : "bg-mute text-sub"}`;
           const content = (
             <>
-              <ItemPicture name={item.name} index={i} goodsType={goodsType} photoPath={item.photo_path} faded={!on} className="size-14 shrink-0" />
-              <span className="w-full text-center leading-5 wrap-anywhere">{item.name}</span>
+              <ItemPicture name={item.name} index={i} goodsType={goodsType} photoPath={item.photo_path} faded={!on} className={`aspect-square w-full shrink-0 rounded-none! ${item.photo_path ? "" : `p-2 ${on ? "bg-photo" : ""}`}`} />
+              <span className="flex w-full flex-1 items-center justify-center px-1 py-1.5 text-center leading-5 wrap-anywhere">{item.name}</span>
             </>
           );
           return (
@@ -119,9 +118,12 @@ export default function SeriesItems({ items, goodsType }) {
                   onClick={() => toggleWish(item)}
                   className="absolute top-0 right-0 flex size-9 cursor-pointer items-center justify-center text-pink"
                 >
-                  <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[22px]" fill={isWished(item) ? "currentColor" : "#FFFFFF"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-                    <path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z" />
-                  </svg>
+                  {/* 어두운 사진 위에서도 하트가 잘 보이게 흰 동그라미를 깐다. */}
+                  <span className="flex size-6.5 items-center justify-center rounded-full bg-white/90">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4.5" fill={isWished(item) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round">
+                      <path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z" />
+                    </svg>
+                  </span>
                 </button>
               )}
             </li>
