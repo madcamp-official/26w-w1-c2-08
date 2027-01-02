@@ -90,7 +90,7 @@ function SeriesCard({ series: s, shopCount, onWork, onGoodsType }) {
 
   return (
     <li className={`flex flex-col overflow-hidden rounded-2xl bg-white ${linkCardClass}`}>
-      <div className="flex h-43 items-center justify-center gap-2.5 bg-photo">
+      <div className="flex h-32 shrink-0 items-center justify-center gap-2 bg-photo">
         {s.photo_path ? (
           // eslint-disable-next-line @next/next/no-img-element -- 올릴 때 이미 줄인 사진이다.
           <img src={seriesPhotoUrl(s.photo_path)} alt="" loading="lazy" className="size-full object-cover" />
@@ -98,30 +98,30 @@ function SeriesCard({ series: s, shopCount, onWork, onGoodsType }) {
           s.items
             .slice(0, 3)
             .map((item, i) => (
-              <ItemPicture key={item.id} name={item.name} index={i} goodsType={s.goods_type} photoPath={item.photo_path} className="size-22 shrink-0" />
+              <ItemPicture key={item.id} name={item.name} index={i} goodsType={s.goods_type} photoPath={item.photo_path} className="size-14 shrink-0" />
             ))
         )}
       </div>
-      <div className="px-5 pt-3 pb-5">
-        <div className="flex flex-wrap gap-1.5">
-          <Tag round onClick={onWork}>{s.works.name}</Tag>
-          <Tag onClick={onGoodsType}>{s.goods_type}</Tag>
+      <div className="flex flex-1 flex-col px-3 pt-2.5 pb-3 text-[13px]">
+        <div className="flex flex-wrap gap-1">
+          <Tag onClick={onWork}>{s.works.name}</Tag>
+          <Tag round onClick={onGoodsType}>{s.goods_type}</Tag>
         </div>
-        <h2 className="mt-1.5 text-[19px] leading-[27px] wrap-anywhere">
+        <h2 className="mt-1.5 text-base leading-[22px] wrap-anywhere">
           <Link href={`/series/${s.id}`} className={cardLinkClass}>
             {s.name}
           </Link>
         </h2>
-        <p className="text-[15px] text-sub">
+        <p className="text-sub">
           {s.works.types.join(", ")} · 전 {s.items.length}종{s.price !== null && ` · ${s.price.toLocaleString("ko-KR")}${s.currency}`}
         </p>
-        <p className="mt-1 line-clamp-2 text-sm text-sub">{s.items.map((i) => i.name).join(", ")}</p>
+        <p className="mb-2 line-clamp-1 text-sub">{s.items.map((i) => i.name).join(", ")}</p>
         {user && (
-          <div className="mt-3 h-2.5 overflow-hidden rounded-[3px] bg-track">
+          <div className="mt-auto h-2 shrink-0 overflow-hidden rounded-[3px] bg-track">
             <div className="h-full bg-pink" style={{ width: `${percent}%` }} />
           </div>
         )}
-        <p className="mt-1.5 flex justify-between gap-2 text-sm">
+        <p className="mt-1.5 flex flex-wrap justify-between gap-x-2">
           {user && <span className="font-semibold">{owned > 0 ? `${percent}% 완성` : "아직 시작 전"}</span>}
           <span className="text-sub">{shopCount > 0 ? `매장 ${shopCount}곳에 있음` : "최근 재고 정보 없음"}</span>
         </p>

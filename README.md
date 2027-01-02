@@ -65,13 +65,14 @@
 | 구매 후기 | 사용자는 산 굿즈의 사진, 후기, 산 곳과 날짜를 남겨 공개하거나 나만 볼 수 있고, 나중에 고치거나 지울 수 있다 | 필수 |
 | 위시 | 사용자는 갖고 싶은 구성품을 하트로 표시해 두고 나중에 다시 볼 수 있다 | 필수 |
 | 내 수집함 | 사용자는 모으는 시리즈, 위시, 내가 쓴 후기, 내가 올린 재고를 한곳에서 볼 수 있다 | 필수 |
-| 재고 상세 | 사용자는 재고를 눌러 정가, 수량, 확인한 날과 매장 위치, 그 매장의 다른 재고를 한 화면에서 볼 수 있다 | 선택 |
-| 굿즈별 검색 결과 | 사용자는 재고를 검색하면 굿즈별로 묶인 결과에서 어느 매장에 얼마나 남았는지 비교할 수 있다 | 선택 |
+| 재고 상세 (예정) | 사용자는 재고를 눌러 정가, 수량, 확인한 날과 매장 위치, 그 매장의 다른 재고를 한 화면에서 볼 수 있다 | 선택 |
+| 굿즈별 검색 결과 (예정) | 사용자는 재고를 검색하면 굿즈별로 묶인 결과에서 어느 매장에 얼마나 남았는지 비교할 수 있다 | 선택 |
 | 매장 위치 찍기 | 사용자는 재고를 올리면서 지도에서 매장 위치를 찍어, 다른 사용자가 찾아갈 수 있게 한다 | 선택 |
-| 가까운 순 | 사용자는 내 위치에서 가까운 매장의 재고부터 볼 수 있다 | 선택 |
-| 근처 매장 지도 | 사용자는 조건에 맞는 재고가 있는 매장을 지도에서 한눈에 보고, 카카오맵으로 길을 찾을 수 있다 | 선택 |
+| 가까운 순 | 사용자는 매장 재고와 시리즈 상세에서 내 위치와 가까운 매장의 재고부터 볼 수 있다 | 선택 |
+| 근처 매장 지도 | 사용자는 조건에 맞는 재고가 있는 매장을 네이버 지도에서 한눈에 볼 수 있다. 길찾기 연결은 예정이다 | 선택 |
 | 시리즈 수정·삭제 | 사용자는 자신이 등록한 시리즈의 틀린 정보를 고치거나 지울 수 있다 | 선택 |
-| 작품 추가 | 사용자는 아직 굿즈가 없는 작품도 내 작품에 추가해 태그로 바로 거를 수 있다 | 선택 |
+| 내 작품 고르기 | 사용자는 매장 재고에서 도감에 있는 작품을 내 작품에 더하거나 빼서 태그로 바로 거를 수 있다 | 선택 |
+| 사진 크게 보기 | 사용자는 도감, 구성품, 재고, 후기 사진을 크게 볼 수 있다 | 선택 |
 | 후기와 재고 함께 올리기 | 사용자는 후기를 쓰면서 매장에 남은 수량도 한 번에 알릴 수 있다 | 선택 |
 | 도감 거르기 | 사용자는 도감에서 내 작품, 분류, 종류, 모은 상태로 시리즈를 거를 수 있다 | 선택 |
 | 수집함 공개 | 사용자는 내 수집함을 공개해 다른 팬에게 구매 후기를 모아 자랑하고, 공개된 다른 사람의 후기를 모아 볼 수 있다 | 선택 |
@@ -91,7 +92,7 @@
 **보유, 완성률, 위시, 내 작품**
 - 완성률은 보유한 종류 수 ÷ 전체 종류 수로 계산한다.
 - 보유와 위시는 따로 표시한다. 보유로 표시해도 위시는 사라지지 않는다.
-- 내 작품에는 굿즈를 보유했거나 위시에 담았거나 직접 시리즈를 등록한 작품이 자동으로 들어간다.
+- 내 작품에는 굿즈를 보유했거나 위시에 담았거나 직접 시리즈를 등록한 작품이 자동으로 들어간다. 매장 재고의 태그 추가 아이콘으로 직접 더하거나 뺄 수 있고, 빼도 보유와 위시 기록은 남는다.
 
 **매장 재고**
 - 시리즈, 지역, 매장 이름이 있어야 하고, 수량과 사진 중 하나 이상이 필요하다.
@@ -100,7 +101,8 @@
 - 같은 매장의 같은 시리즈는 가장 최근에 본 정보만 보여준다. 이틀 이상 지난 정보는 흐리게 보여준다.
 - 재고 정보는 모두에게 공개되고, 올린 사람만 수정·삭제할 수 있다.
 
-**재고 상세와 검색**
+**재고 상세와 검색 (예정)**
+- 지금은 재고를 누르면 시리즈 상세로 가고, 검색 결과는 재고 목록으로 보인다. 아래는 앞으로 만들 내용이다.
 - 재고를 누르면 도감이 아니라 재고 상세로 간다. 시리즈 상세는 재고 상세의 "도감에서 시리즈 보기"로 간다.
 - 가격은 매장의 판매가가 아니라 도감에 등록된 정가이며, 화면에도 "정가"로 적는다.
 - 검색어를 적으면 결과를 굿즈별로 묶어 보여준다. 도감에는 있지만 재고가 없는 굿즈도 보여주고, 재고를 올리도록 안내한다.
@@ -108,14 +110,16 @@
 **매장 위치와 지도**
 - 위치를 찍는 것은 선택이다. 찍지 않아도 재고를 올릴 수 있다.
 - 지역과 이름이 같으면 같은 매장으로 본다. 띄어쓰기와 대소문자는 무시한다. 한 번 찍은 매장은 다시 묻지 않는다.
+- 재고를 올릴 때 같은 지역에 이미 올라온 매장을 골라 이름을 채울 수 있다.
+- 매장 위치는 내 위치로 저절로 찍히지 않고, 지도를 직접 눌러야 찍힌다. 집에서 올릴 때 집 주소가 저장되는 것을 막기 위해서다.
 - 위치는 처음 찍은 사람만 고칠 수 있다.
 - 재고는 최근에 확인한 순으로 보이고, 사용자가 "가까운 순"이나 지도를 고를 때만 현재 위치를 묻는다.
 - 현재 위치는 브라우저에서 거리를 계산할 때만 쓰고, 서버로 보내거나 저장하지 않는다. 위치를 허용하지 않으면 최근에 확인한 순으로 보여준다.
-- 가까운 순에서는 품절을 뒤로 보내고, 위치를 모르는 매장은 "거리 모름"으로 맨 뒤에 보여준다.
+- 가까운 순에서는 품절이거나 이틀 이상 지난 정보를 뒤로 보낸다. 위치를 모르는 매장은 거리 없이, 위치를 아는 매장 다음에 보여준다.
 - 거리는 직선거리다.
 - 지도에도 검색과 거르기가 똑같이 적용된다. 위치를 모르는 매장은 지도에 나오지 않으므로 몇 곳인지 알려준다.
-- "지도에서 보기"는 카카오맵을 연다. 위치를 알면 그 지점을, 모르면 지역과 매장 이름으로 검색한 화면을 연다.
-- 지도에는 OpenStreetMap 출처를 표시한다. 지도를 불러오지 못해도 재고는 목록으로 볼 수 있다.
+- (예정) 길찾기는 카카오맵을 연다. 위치를 알면 그 지점을, 모르면 지역과 매장 이름으로 검색한 화면을 연다.
+- 지도는 네이버 지도를 쓴다. 요금이 나오지 않도록 사용자가 지도를 열 때만 부르고, 한 브라우저에서 하루 50번까지만 연다. 지도를 불러오지 못해도 재고는 목록으로 볼 수 있다.
 
 **구매 후기**
 - 산 구성품을 하나 이상 고르고, 사진과 후기 중 하나 이상을 남겨야 한다. 고른 구성품은 보유로 표시되고, 그 시리즈가 내 수집함의 모으는 시리즈에 나타난다.
@@ -145,15 +149,17 @@
 flowchart TD
   A["로그인·회원가입"] --> B["매장 재고 (첫 화면)"]
   B --> C["재고 올리기"]
-  B --> K["재고 상세"]
-  K --> F["시리즈 상세"]
+  B --> L["매장 지도"]
+  B --> F["시리즈 상세"]
+  B --> K["재고 상세 (예정)"]
+  K --> F
   D["도감"] --> E["시리즈 등록"]
   D --> F
   E --> F
   F --> G["구매 후기 쓰기"]
   F --> H["시리즈 수정"]
   F --> C
-  F --> K
+  F --> L
   I["내 수집함"] --> F
   F --> J["다른 사람 수집함"]
   J --> F
@@ -166,14 +172,14 @@ flowchart TD
 | 페이지 | 주요 UI 요소 | 사용자 행동 | 비고 |
 |---|---|---|---|
 | 로그인·회원가입 | 로그인/회원가입 전환, 닉네임, 이메일, 비밀번호 | 가입하거나 로그인한다 | 잘못 적으면 고칠 곳을 알려준다 |
-| 매장 재고 | 검색창, 내 작품·종류 태그, 지역·분류 선택, 체크 2개, 정렬(최근에 확인한 순, 가까운 순), 목록/지도 전환, 재고 카드(수량, 태그, 매장, 거리, 본 날) | 조건을 고르고 카드를 눌러 재고 상세로 간다 | 로그인 후 첫 화면. 검색하면 굿즈별로 묶어 보여준다 |
+| 매장 재고 | 검색창, 내 작품·종류 태그, 태그 추가 아이콘, 지역·분류 선택, 체크 2개, 정렬(최근에 확인한 순, 가까운 순), 목록/지도 전환, 재고 카드(수량, 태그, 매장, 거리, 본 날) | 조건을 고르고 카드를 눌러 시리즈 상세로 간다. 카드의 핀을 누르면 지도에서 그 매장을 본다 | 로그인 후 첫 화면 |
 | 매장 재고 (지도) | 내 위치, 매장 핀(이름, 재고 수), 고른 매장의 재고 카드 | 핀을 눌러 그 매장의 재고를 본다 | 검색과 거르기는 목록과 같다 |
-| 재고 상세 | 사진, 수량, 정가, 확인한 날, 올린 사람, 나에게 없는 종 수, 매장 지도와 거리, 이 매장의 다른 재고 | 매장 위치를 확인하고 카카오맵이나 시리즈 상세로 간다 | 수정과 삭제는 올린 사람만 |
-| 재고 올리기 | 시리즈·지역 선택, 매장 이름, 매장 위치 지도, 수량 버튼, 본 날 버튼, 진열대 사진, 미리보기 | 본 재고를 적고 매장 위치를 찍어 올린다 | 수정할 때도 같은 화면. 위치를 아는 매장이면 지도가 나오지 않는다 |
+| 재고 상세 (예정) | 사진, 수량, 정가, 확인한 날, 올린 사람, 나에게 없는 종 수, 매장 지도와 거리, 이 매장의 다른 재고 | 매장 위치를 확인하고 카카오맵이나 시리즈 상세로 간다 | 수정과 삭제는 올린 사람만 |
+| 재고 올리기 | 시리즈·지역 선택, 매장 이름, 올라온 매장 고르기, 매장 위치 찍기, 수량 버튼, 본 날 버튼, 진열대 사진, 미리보기 | 본 재고를 적고 매장 위치를 찍어 올린다 | 수정할 때도 같은 화면. 지도는 버튼을 눌렀을 때만 열리고, 위치를 아는 매장이면 저장되어 있다고 알려준다 |
 | 도감 | 검색창, 거르기(내 작품, 종류, 상태, 분류), 시리즈 카드(태그, 구성품 수, 가격, 완성률, 재고 있는 매장 수), 시리즈 등록 버튼 | 시리즈를 찾아 카드를 누르거나, 없으면 새로 등록한다 | 완성률은 로그인했을 때만 보인다 |
 | 시리즈 등록 | 작품 이름 찾기, 분류, 굿즈 이름·종류, 1개 가격, 구성품, 구성품 미리보기와 사진, 도감 사진 | 작품을 고르고 구성품을 쉼표로 적는다 | 이미 있는 시리즈면 그 시리즈로 안내한다 |
 | 시리즈 수정 | 등록 화면과 같은 입력칸, 구성품 목록, 삭제 버튼 | 틀린 정보를 고친다 | 등록한 사람만, 선택 기능 |
-| 시리즈 상세 | 도감 사진, 분류, 가격, 완성률, 구성품 목록(보유, 하트), 매장 재고 목록, 구매 후기 | 구성품을 눌러 보유를 표시하고 후기를 읽는다 | 완성률은 본인에게만 보인다 |
+| 시리즈 상세 | 도감 사진, 분류, 가격, 완성률, 구성품 목록(보유, 하트), 매장 재고 목록(가까운 순, 거리), 구매 후기 | 구성품을 눌러 보유를 표시하고 후기를 읽는다 | 완성률은 본인에게만 보인다 |
 | 구매 후기 쓰기 | 구성품 선택, 사진, 후기, 지역·산 곳, 산 날짜, 공개 설정 | 후기를 써서 올린다 | 시리즈 상세 안에서 열린다 |
 | 내 수집함 | 공개 설정, 모으는 시리즈, 위시, 내가 쓴 후기, 내가 올린 재고 | 기록을 다시 보고 고치거나 지운다 | 본인만 볼 수 있다 |
 | 다른 사람 수집함 | 이름, 공개한 구매 후기 목록 | 다른 팬의 후기를 모아 보고 시리즈 상세로 간다 | 공개한 사람만, 선택 기능 |
@@ -193,8 +199,8 @@ flowchart TD
 | series | 굿즈 시리즈의 이름, 종류, 1개 가격, 도감 사진 |
 | items | 시리즈에 들어 있는 구성품의 이름, 순서, 사진 |
 | user_items | 사용자가 구성품에 한 보유·위시 표시 |
-| favorite_works | 사용자가 내 작품에 직접 추가한 작품 |
-| shops | 매장의 지역, 이름, 위치(위도와 경도). 만들 예정 |
+| favorite_works | 사용자가 내 작품에 직접 추가한 작품과, 직접 뺀 작품(hidden) |
+| shops | 사용자가 지도에서 찍은 매장 위치. 재고와는 지역과 매장 이름으로 이어짐 |
 | stock_reports | 매장 재고 정보(지역, 매장, 수량, 본 날, 사진) |
 | reviews | 구매 후기(글, 사진, 산 곳, 산 날짜, 공개 여부) |
 | review_items | 후기에서 고른 구성품 |
@@ -247,14 +253,14 @@ create table items (
   unique (series_id, name)
 );
 
--- 만들 예정. stock_reports의 지역과 매장 이름이 같으면 그 매장의 위치를 쓴다.
+-- stock_reports의 지역과 매장 이름이 같으면 그 매장의 위치를 쓴다.
 create table shops (
   id bigint generated always as identity primary key,
   region text not null,
   name text not null,
   name_key text generated always as (...) stored,         -- 띄어쓰기와 대소문자를 없앤 비교용 이름
-  lat double precision not null check (lat between -90 and 90),
-  lng double precision not null check (lng between -180 and 180),
+  lat double precision not null check (lat between 33 and 39),
+  lng double precision not null check (lng between 124 and 132),
   created_by uuid references profiles (id) on delete set null,
   unique (region, name_key)
 );
@@ -274,30 +280,30 @@ create table user_items (
 
 | Method | Endpoint | 설명 | 요청 | 응답 | 인증 |
 |---|---|---|---|---|---|
-| GET | `/api/me` | 로그인한 사람의 정보 | 없음 | `{ user: { id, nickname, works, owned_item_ids, wish_item_ids, series_ids } }`, 로그인하지 않았으면 `{ user: null }` | 선택 |
-| PUT | `/api/me` | (예정) 수집함 공개 여부 바꾸기 | `{ collection_public }` | `{ id }` | 로그인 |
-| GET | `/api/collection/:id` | (예정) 공개한 수집함. 이름과 공개 후기만 | 없음 | `{ nickname, is_public, mine, reviews }` | 선택 |
+| GET | `/api/me` | 로그인한 사람의 정보 | 없음 | `{ user: { id, nickname, collection_public, works, auto_work_ids, owned_item_ids, wish_item_ids, series_ids } }`. `auto_work_ids`는 내 작품에 저절로 들어간 작품, 로그인하지 않았으면 `{ user: null }` | 선택 |
+| PUT | `/api/me` | 수집함 공개 여부 바꾸기 | `{ collection_public }` | `{ id }` | 로그인 |
+| GET | `/api/collection/:id` | 공개한 수집함. 이름과 공개 후기만 | 없음 | `{ nickname, is_public, mine, reviews }` | 선택 |
 | GET | `/api/series` | 도감의 시리즈 목록 | 없음 | `{ series: [{ id, name, goods_type, price, currency, photo_path, works, items }] }` | 없음 |
 | POST | `/api/series` | 시리즈 등록. 작품이 없으면 함께 만듦 | `{ work_name, types, name, goods_type, price, currency, photo_path, items: [{ name, photo_path }] }` | `{ id }` | 로그인 |
 | GET | `/api/works` | 도감에 있는 작품 목록 | 없음 | `{ works: [{ id, name, types }] }` | 선택 |
 | PUT | `/api/series/:id` | 시리즈 수정. `id`가 없는 구성품은 새로 더하고, 목록에 없는 구성품은 지운다 | `{ name, goods_type, price, currency, items: [{ id, name, photo_path }] }` | `{ id }` | 등록한 사람 |
 | DELETE | `/api/series/:id` | 시리즈와 사진 삭제. 내 표시, 후기, 재고도 함께 지운다 | 없음 | `{ id }` | 등록한 사람 |
+| PUT | `/api/favorites/:id` | 작품을 내 작품에 더하기. 저절로 들어간 작품은 `hidden: true`로 뺀다 | `{ hidden }` | `{ id }` | 로그인 |
+| DELETE | `/api/favorites/:id` | 직접 더한 작품 빼기 | 없음 | `{ id }` | 로그인 |
 | PUT | `/api/series/:id/photo` | 도감 사진 올리기·바꾸기 | `{ photo_path }` | `{ id }` | 등록한 사람 |
 | PUT | `/api/items/:id/status` | 구성품의 보유와 위시 표시. 둘 다 `false`면 표시를 지운다 | `{ owned, wished }` | `{ id }` | 로그인 |
-| GET | `/api/stock` | 매장 재고 목록. 같은 매장의 같은 시리즈는 최근 것만 | `?series=번호` 그 시리즈만, `?mine=1` 내가 올린 것 전부 | `{ stock: [{ id, series_id, region, shop_name, quantity, level, photo_path, photo_url, seen_on, created_at, series, mine }] }` | 선택 |
-| POST | `/api/stock` | 재고 올리기 | `{ series_id, region, shop_name, quantity, level, seen_on, photo_path }` | `{ id }` | 로그인 |
+| GET | `/api/stock` | 매장 재고 목록. 같은 매장의 같은 시리즈는 최근 것만 | `?series=번호` 그 시리즈만, `?mine=1` 내가 올린 것 전부 | `{ stock: [{ id, series_id, region, shop_name, quantity, level, photo_path, photo_url, seen_on, created_at, series, mine, spot }] }`. `spot`은 매장 위치 `{ id, lat, lng }`이고 아직 안 찍었으면 `null` | 선택 |
+| POST | `/api/stock` | 재고 올리기 | `{ series_id, region, shop_name, quantity, level, seen_on, photo_path, spot }`. `spot`은 지도에서 찍은 매장 위치 `{ lat, lng }`이고 없어도 됨 | `{ id }` | 로그인 |
 | GET | `/api/stock/:id` | 내가 올린 재고 하나 | 없음 | `{ stock }` | 올린 사람 |
 | PUT | `/api/stock/:id` | 재고 수정 | 재고 올리기와 같음 | `{ id }` | 올린 사람 |
 | DELETE | `/api/stock/:id` | 재고와 사진 삭제 | 없음 | `{ id }` | 올린 사람 |
-| GET | `/api/shops` | (예정) 위치를 아는 매장 목록 | 없음 | `{ shops: [{ id, region, name, lat, lng, mine }] }` | 선택 |
-| POST | `/api/shops` | (예정) 매장 위치 찍기 | `{ region, name, lat, lng }` | `{ id }` | 로그인 |
-| PUT | `/api/shops/:id` | (예정) 매장 위치 고치기 | `{ lat, lng }` | `{ id }` | 찍은 사람 |
-| GET | `/api/reviews` | 구매 후기 목록. 공개 후기와 내 후기만 | `?series=번호` 또는 `?mine=1` 중 하나 필요 | `{ reviews: [{ id, series_id, body, photo_path, photo_url, region, shop_name, bought_precision, bought_on, is_public, created_at, nickname, series, items, mine }] }` | 선택 |
+| GET | `/api/shops` | 재고가 올라온 매장과 위치가 저장된 매장 | 없음 | `{ shops: [{ id, region, name, lat, lng, mine }] }`. 위치를 아직 안 찍은 매장은 `lat`과 `lng`가 `null` | 선택 |
+| GET | `/api/reviews` | 구매 후기 목록. 공개 후기와 내 후기만 | `?series=번호` 또는 `?mine=1` 중 하나 필요 | `{ reviews: [{ id, series_id, body, photo_path, photo_url, region, shop_name, bought_precision, bought_on, is_public, created_at, nickname, collection_id, series, items, mine }] }`. `collection_id`는 수집함을 공개한 사람의 번호이고, 공개하지 않았으면 `null` | 선택 |
 | POST | `/api/reviews` | 후기 쓰기. 산 구성품을 보유로 표시하고, 재고도 함께 올릴 수 있음 | `{ series_id, item_ids, body, photo_path, region, shop_name, bought_precision, bought_on, is_public, stock_quantity, stock_level }` | `{ id }` | 로그인 |
 | PUT | `/api/reviews/:id` | 후기 수정 | 후기 쓰기와 같음. 재고는 함께 올릴 수 없음 | `{ id }` | 쓴 사람 |
 | DELETE | `/api/reviews/:id` | 후기와 사진 삭제. 보유 표시는 남음 | 없음 | `{ id }` | 쓴 사람 |
 
-- (예정)은 아직 만들지 않은 API다. 재고 상세를 만들 때 `GET /api/stock/:id`는 누구나 볼 수 있게 바꾼다.
+- 재고 상세를 만들 때 `GET /api/stock/:id`는 누구나 볼 수 있게 바꾼다.
 - 요청과 응답은 JSON이다. 실패하면 `{ message: "안내 글" }`과 상태 코드를 보낸다. 400은 잘못된 입력, 401은 로그인 필요, 403은 권한 없음, 404는 없거나 내 것이 아님, 409는 중복이거나 다른 곳에서 사용 중, 500은 서버 오류다.
 - 인증이 "선택"이면 로그인하지 않아도 볼 수 있고, 로그인하면 내 글인지(`mine`)도 알 수 있다.
 - `level`은 많음, 적음, 품절 중 하나이고, `quantity`와 함께 보낼 수 없다.
@@ -317,11 +323,11 @@ create table user_items (
 
 Node.js와 Supabase 프로젝트가 필요하다.
 
-1. Supabase의 SQL Editor에서 `supabase` 폴더의 파일을 `schema.sql`, `seed.sql`, `reviews-and-photos.sql`, `keep-wish.sql`, `create-series.sql`, `edit-series.sql` 순서로 한 번씩 실행한다. `seed.sql`은 연습용 예시 데이터라 건너뛰어도 된다.
+1. Supabase의 SQL Editor에서 `supabase` 폴더의 파일을 `schema.sql`, `seed.sql`, `reviews-and-photos.sql`, `keep-wish.sql`, `create-series.sql`, `edit-series.sql`, `hide-works.sql`, `add-shops.sql` 순서로 한 번씩 실행한다. `seed.sql`은 연습용 예시 데이터라 건너뛰어도 된다.
 2. 아래 명령을 실행한다.
 
 ```bash
-# 환경 설정: 만든 파일에 Supabase 주소와 Publishable key를 적는다
+# 환경 설정: 만든 파일에 Supabase 주소와 Publishable key, 네이버 지도 Client ID를 적는다
 cp .env.example .env.local
 
 # 의존성 설치
@@ -333,6 +339,18 @@ npm run dev
 
 3. http://localhost:3000/stock 에 접속한다.
 
+### 환경 변수
+
+| 이름 | 값 | 필요 여부 |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase 프로젝트 주소 | 필수 |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase Publishable key | 필수 |
+| `NEXT_PUBLIC_NAVER_MAP_KEY_ID` | 네이버 클라우드 Maps의 Client ID. Client Secret은 쓰지 않는다 | 선택 |
+| `NEXT_PUBLIC_MAP_OFF` | `1`로 두면 지도를 모두 끈다 | 선택 |
+
+- 배포할 때는 Vercel의 Environment Variables에도 같은 값을 넣고 다시 배포한다.
+- 네이버 클라우드의 Web 서비스 URL에는 `http://localhost`와 배포 주소를 등록한다. 포트 번호는 적지 않는다.
+
 ### 기술 스택
 
 | 분류 | 사용 기술 |
@@ -341,7 +359,7 @@ npm run dev
 | Backend | Next.js Route Handler |
 | Database | Supabase (PostgreSQL) |
 | Deployment | Vercel |
-| 기타 | Supabase Auth, Supabase Storage, GitHub, OpenStreetMap(지도, 예정) |
+| 기타 | Supabase Auth, Supabase Storage, GitHub, 네이버 클라우드 Maps(지도) |
 
 ---
 

@@ -5,10 +5,10 @@ export const amountColor = (stock) => (isOld(stock) || isSoldOut(stock) ? "bg-su
 // 확인한 날의 글자색. 최근이면 초록, 오래됐으면 회색이다.
 export const seenColor = (stock) => (isOld(stock) ? "text-sub" : "text-ok");
 
-// 진열대 사진 위에 남은 수량(amount)을 크게 보여준다.
-export default function StockPhoto({ stock, url, alt, amount = stockText(stock) }) {
+// 진열대 사진 위에 남은 수량(amount)을 보여준다. small은 카드에 넣는 작은 크기이다.
+export default function StockPhoto({ stock, url, alt, amount = stockText(stock), small = false }) {
   return (
-    <div className="relative flex h-43 items-center justify-center overflow-hidden bg-mute">
+    <div className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-mute ${small ? "h-32" : "h-43"}`}>
       {url ? (
         // 올릴 때 이미 줄인 사진이라 next/image로 다시 줄이지 않는다.
         // eslint-disable-next-line @next/next/no-img-element
@@ -21,7 +21,11 @@ export default function StockPhoto({ stock, url, alt, amount = stockText(stock) 
       ) : (
         <span className="text-sm text-sub">사진 없음</span>
       )}
-      <p className={`absolute bottom-3 left-3 rounded-lg px-3 py-1 font-title text-[28px] leading-9 text-white ${amountColor(stock)}`}>
+      <p
+        className={`absolute font-title text-white ${amountColor(stock)} ${
+          small ? "bottom-2 left-2 rounded-md px-2 py-0.5 text-xl leading-6" : "bottom-3 left-3 rounded-lg px-3 py-1 text-[28px] leading-9"
+        }`}
+      >
         {amount}
       </p>
     </div>

@@ -8,18 +8,26 @@ const BUTTON =
 export const buttonClass = `${BUTTON} border-ink bg-white font-medium`;
 export const mainButtonClass = `${BUTTON} border-pink bg-pink font-semibold text-white`;
 export const inputClass = "min-h-11 w-full min-w-0 rounded-[10px] border-[1.5px] border-edge bg-white px-3 text-[15px]";
+// 거르기 상자처럼 여러 개가 모인 곳에 쓰는 작은 입력칸. 휴대폰에서는 손가락으로 누르기 쉽게 조금 더 크다.
+export const smallInputClass = "min-h-9 w-full min-w-0 rounded-lg border border-edge bg-white px-2.5 text-sm sm:min-h-8";
 export const iconButtonClass = "flex w-11 cursor-pointer items-center justify-center text-sub";
 export const panelClass = "rounded-2xl bg-white p-5 sm:p-7";
 
 // 어디를 눌러도 들어가는 카드. 카드에 linkCardClass를, 안의 링크에 cardLinkClass를 준다.
+// 사진 칸처럼 평소에는 얇은 흰색 선이고, 마우스를 대거나 누르는 동안 검정 선이 된다.
 // 링크의 after가 카드를 덮어서 카드 전체가 눌린다. 카드 안에서 따로 눌러야 하는 버튼에는 relative z-10을 준다.
 export const linkCardClass =
-  "relative isolate ring-ink transition-shadow hover:ring-2 has-[h2_a:focus-visible]:ring-2";
+  "relative isolate ring-1 ring-white transition-shadow hover:ring-ink active:ring-ink has-[h2_a:focus-visible]:ring-2 has-[h2_a:focus-visible]:ring-ink";
 export const cardLinkClass = "outline-none after:absolute after:inset-0";
 
-// 작품과 굿즈 종류 태그. 작품은 둥글게(round), 종류는 네모나게 그린다. onClick을 주면 눌리는 버튼이 된다.
+// 사진 칸의 테두리. 평소에는 얇은 흰색 선이고, 누를 수 있는 칸에는 pressableBoxClass도 줘서
+// 마우스를 대거나 손가락으로 누르는 동안 검정 선으로 바뀌게 한다. 꾹 눌렀을 때 사진 저장 메뉴가 뜨는 것도 막는다.
+export const photoBoxClass = "ring-1 ring-white";
+export const pressableBoxClass = "transition-shadow select-none [-webkit-touch-callout:none] hover:ring-ink active:ring-ink [&_img]:pointer-events-none";
+
+// 작품과 굿즈 종류 태그. 작품은 네모나게, 종류는 둥글게(round) 그린다. onClick을 주면 눌리는 버튼이 된다.
 export function Tag({ round = false, onClick, children }) {
-  const style = `border border-track bg-bg px-3 py-0.5 text-sm leading-6 font-medium ${round ? "rounded-full" : "rounded-md"}`;
+  const style = `border border-track bg-bg px-2 py-0.5 text-xs leading-[18px] font-medium ${round ? "rounded-full" : "rounded-md"}`;
   if (!onClick) return <span className={style}>{children}</span>;
   return (
     <button type="button" onClick={onClick} className={`${style} relative z-10 cursor-pointer hover:border-ink`}>
@@ -47,8 +55,9 @@ export function Field({ label, hint, group = false, children }) {
 }
 
 // 글자를 쓰는 칸. 적은 내용을 한 번에 지우는 x 버튼이 오른쪽 위에 있다.
-// as="textarea"면 여러 줄을 쓴다. children은 x 왼쪽에 놓을 버튼이고, className은 칸 전체의 너비와 여백이다. large는 검색칸에서만 쓴다.
-export function ClearableInput({ as: Tag = "input", label, value, onChange, children, large = false, className = "", ...inputProps }) {
+// as="textarea"면 여러 줄을 쓴다. children은 x 왼쪽에 놓을 버튼이고, className은 칸 전체의 너비와 여백이다.
+// small이면 작은 칸이고, search면 왼쪽에 돋보기 자리를 비운다.
+export function ClearableInput({ as: Tag = "input", label, value, onChange, children, small = false, search = false, className = "", ...inputProps }) {
   const input = useRef(null);
   function clear() {
     onChange("");
@@ -64,9 +73,9 @@ export function ClearableInput({ as: Tag = "input", label, value, onChange, chil
         aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`${inputClass} block ${Tag === "textarea" ? "py-2" : ""} ${children ? "pr-22" : "pr-11"} ${large ? "h-[52px] pl-12" : ""} ${hideBuiltIn}`}
+        className={`${small ? smallInputClass : inputClass} block ${Tag === "textarea" ? "py-2" : ""} ${children ? "pr-22" : "pr-11"} ${search ? "pl-11" : ""} ${hideBuiltIn}`}
       />
-      <span className={`absolute right-0 flex h-11 ${large ? "top-1" : "top-0"}`}>
+      <span className={`absolute top-0 right-0 flex ${small ? "h-9 sm:h-8" : "h-11"}`}>
         {children}
         <button
           type="button"
@@ -83,12 +92,12 @@ export function ClearableInput({ as: Tag = "input", label, value, onChange, chil
   );
 }
 
-// 돋보기가 있는 큰 검색칸
+// 돋보기가 있는 검색칸
 export function SearchInput(props) {
   return (
     <div className="relative">
-      <ClearableInput type="search" {...props} large />
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="pointer-events-none absolute top-4 left-4 size-5 text-sub" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+      <ClearableInput type="search" {...props} search />
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="pointer-events-none absolute top-3 left-3.5 size-5 text-sub" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
         <circle cx="11" cy="11" r="6.5" />
         <path d="M16 16l4.5 4.5" />
       </svg>
@@ -97,17 +106,19 @@ export function SearchInput(props) {
 }
 
 // 눌러서 고르는 버튼. options는 [값, 이름] 목록이고, selected는 그 값이 골라졌는지 알려 주는 함수다.
-// round면 둥근 버튼이다(작품, 구성품). fill이면 버튼들이 칸 너비를 똑같이 나눠 가진다. children은 버튼 옆에 이어서 놓을 입력칸이다.
-export function Choices({ options, selected, onPick, round = false, fill = false, children }) {
+// round면 둥근 버튼이다(종류, 구성품). small이면 거르기 상자에 쓰는 작고 가벼운 버튼이다. fill이면 버튼들이 칸 너비를 똑같이 나눠 가진다. label은 묶음의 이름이고, children은 버튼 옆에 이어서 놓을 입력칸이다.
+export function Choices({ options, selected, onPick, round = false, small = false, fill = false, label, children }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div role={label && "group"} aria-label={label} className={`flex flex-wrap ${small ? "gap-1.5" : "gap-2"}`}>
       {options.map(([value, name]) => (
         <button
           key={value}
           type="button"
           aria-pressed={selected(value)}
           onClick={() => onPick(value)}
-          className={`min-h-11 cursor-pointer border-[1.5px] px-4 text-[15px] font-medium ${round ? "rounded-full" : "rounded-[10px]"} ${fill ? "flex-1" : ""} ${
+          className={`cursor-pointer ${small ? "min-h-9 border px-3 text-sm sm:min-h-8" : "min-h-11 border-[1.5px] px-4 text-[15px] font-medium"} ${
+            round ? "rounded-full" : small ? "rounded-lg" : "rounded-[10px]"
+          } ${fill ? "flex-1" : ""} ${
             selected(value) ? "border-ink bg-ink text-white" : "border-edge bg-white"
           }`}
         >
@@ -154,6 +165,16 @@ export function PhotoInput({ label, photo, savedUrl, onPick, hint }) {
         <input type="file" accept="image/*" aria-label={label} onChange={pick} className="absolute inset-0 size-full cursor-pointer opacity-0" />
       </span>
     </Field>
+  );
+}
+
+// 매장 위치를 나타내는 핀
+export function PinIcon({ className = "size-4" }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={`shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round">
+      <path d="M12 21.5s7-6.6 7-11.8a7 7 0 0 0-14 0c0 5.2 7 11.8 7 11.8z" />
+      <circle cx="12" cy="9.7" r="2.4" />
+    </svg>
   );
 }
 

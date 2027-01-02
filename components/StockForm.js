@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useSession } from "@/components/Session";
+import ShopSpot, { ShopChoices } from "@/components/ShopSpot";
 import StockPhoto, { seenColor } from "@/components/StockPhoto";
 import {
   buttonClass,
@@ -16,7 +17,7 @@ import {
   PhotoInput,
 } from "@/components/ui";
 import { request, useData } from "@/lib/client";
-import { REGIONS, seenText, today, yesterday } from "@/lib/format";
+import { REGIONS, seenText, shopKey, today, yesterday } from "@/lib/format";
 import { discardPhoto, uploadPhoto } from "@/lib/photo";
 
 export function NewStock() {
@@ -53,6 +54,8 @@ function StockForm({ old, seriesId = "" }) {
   const [values, setValues] = useState(
     old ? fromOld(old) : { seriesId, region: REGIONS[0], shopName: "", amount: "", count: "", day: "today", otherDate: "" },
   );
+  const { data: shopData } = useData("/api/shops");
+  const [spot, setSpot] = useState(null); // 지도에서 새로 찍은 매장 위치
   const [photo, setPhoto] = useState(null);
   const [busy, setBusy] = useState(false);
   const change = (changed) => setValues({ ...values, ...changed });
@@ -60,6 +63,15 @@ function StockForm({ old, seriesId = "" }) {
   if (!data) return <p className="mt-7 text-sub">{error ?? "불러오는 중이에요."}</p>;
 
   const series = data.series.find((s) => String(s.id) === values.seriesId);
+  // 적은 지역과 이름의 매장. 전에 누가 위치를 찍었으면 lat과 lng가 있다.
+  const shops = shopData?.shops ?? [];
+  const findShop = ({ region, shopName }) => shops.find((s) => shopKey(s.region, s.name) === shopKey(region, shopName));
+  const shop = findShop(values);
+  // 다른 매장으로 바꾸면 찍어 둔 위치를 지운다. 이름을 마저 적는 동안에는 남는다.
+  function changeShop(changed) {
+    if (changed.region || findShop({ ...values, ...changed }) !== shop) setSpot(null);
+    change(changed);
+  }
   const seenOn = { today: today(), yesterday: yesterday(), other: values.otherDate }[values.day];
   const quantity = values.amount === "count" && values.count ? Number(values.count) : null;
   const level = values.amount && values.amount !== "count" ? values.amount : null;
@@ -90,6 +102,7 @@ function StockForm({ old, seriesId = "" }) {
         level,
         seen_on: seenOn,
         photo_path: uploaded ?? old?.photo_path ?? null,
+        spot,
       });
       notify(old ? "재고를 고쳤어요." : "재고를 올렸어요.");
       leave();
@@ -120,7 +133,7 @@ function StockForm({ old, seriesId = "" }) {
         </Field>
         <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
           <Field label="지역">
-            <select value={values.region} onChange={(e) => change({ region: e.target.value })} className={inputClass}>
+            <select value={values.region} onChange={(e) => changeShop({ region: e.target.value })} className={inputClass}>
               {[...new Set([...REGIONS, values.region])].map((region) => (
                 <option key={region}>{region}</option>
               ))}
@@ -130,12 +143,14 @@ function StockForm({ old, seriesId = "" }) {
             <ClearableInput
               label="매장 이름"
               value={values.shopName}
-              onChange={(shopName) => change({ shopName })}
+              onChange={(shopName) => changeShop({ shopName })}
               maxLength={40}
               placeholder="예: 별별 굿즈샵"
             />
           </Field>
         </div>
+        <ShopChoices shops={shops} region={values.region} text={values.shopName} onPick={(shopName) => changeShop({ shopName })} />
+        <ShopSpot key={shopKey(values.region, shop?.name ?? "")} region={values.region} shop={shop} spot={spot} onPick={setSpot} />
         <Field group label="남은 수량">
           <Choices
             options={[

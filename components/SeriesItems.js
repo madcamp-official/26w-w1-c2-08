@@ -2,8 +2,11 @@
 
 import { useRef, useState } from "react";
 import ItemPicture from "@/components/ItemPicture";
+import { ExpandIcon, FullPhoto } from "@/components/PhotoViewer";
 import { useSession } from "@/components/Session";
+import { photoBoxClass, pressableBoxClass } from "@/components/ui";
 import { request } from "@/lib/client";
+import { seriesPhotoUrl } from "@/lib/photo";
 
 // 시리즈 상세의 구성품: 완성률, 보유 버튼, 위시 하트
 export default function SeriesItems({ items, goodsType }) {
@@ -11,6 +14,7 @@ export default function SeriesItems({ items, goodsType }) {
 
   // 방금 눌러서 아직 서버에 저장되지 않은 표시. 예: { 14: { owned: true, wished: false } }
   const [changed, setChanged] = useState({});
+  const [viewing, setViewing] = useState(null); // 크게 보고 있는 구성품
   const [saving, setSaving] = useState(0); // 저장 중인 개수
   const queue = useRef(Promise.resolve());
 
@@ -89,21 +93,20 @@ export default function SeriesItems({ items, goodsType }) {
       )}
       {user && <p className="mt-5 text-[15px] text-sub">가진 굿즈를 누르고, 갖고 싶은 굿즈에는 하트를 눌러요.</p>}
 
-      {/* 가진 것은 흰 칸에 색 있는 그림, 아직 없는 것은 점선 칸에 회색 그림으로 나온다. 등록한 사진이 있으면 그림 대신 사진이 나온다. */}
+      {/* 사진이 칸의 위쪽과 양옆을 꽉 채우고, 이름은 아래에 나온다. 등록한 사진이 없으면 캐릭터를 그린다.
+          가진 것은 색 있는 사진과 흰 이름 칸, 아직 없는 것은 회색 사진과 회색 이름 칸으로 나온다. */}
       <ul className="mt-4 grid grid-cols-4 gap-2.5">
         {items.map((item, i) => {
           const on = !user || isOwned(item);
-          const tileClass = `flex h-full w-full flex-col items-center justify-end gap-1 rounded-xl border-2 px-1 pt-7 pb-2 text-sm font-medium ${
-            on ? "border-white bg-white" : "border-dashed border-[#9aa3b8] bg-mute"
-          }`;
+          const tileClass = `flex h-full w-full flex-col overflow-hidden rounded-xl text-sm font-medium ${on ? "bg-white" : "bg-mute text-sub"}`;
           const content = (
             <>
-              <ItemPicture name={item.name} index={i} goodsType={goodsType} photoPath={item.photo_path} faded={!on} className="size-14 shrink-0" />
-              <span className="w-full text-center leading-5 wrap-anywhere">{item.name}</span>
+              <ItemPicture name={item.name} index={i} goodsType={goodsType} photoPath={item.photo_path} faded={!on} className={`aspect-square w-full shrink-0 rounded-none! ${item.photo_path ? "" : `p-2 ${on ? "bg-photo" : ""}`}`} />
+              <span className="flex w-full flex-1 items-center justify-center px-1 py-1.5 text-center leading-5 wrap-anywhere">{item.name}</span>
             </>
           );
           return (
-            <li key={item.id} className="relative">
+            <li key={item.id} className={`relative rounded-xl ${photoBoxClass} ${user ? pressableBoxClass : ""}`}>
               {user ? (
                 <button type="button" aria-pressed={isOwned(item)} onClick={() => toggleOwned(item)} className={`${tileClass} cursor-pointer`}>
                   {content}
@@ -117,17 +120,34 @@ export default function SeriesItems({ items, goodsType }) {
                   aria-pressed={isWished(item)}
                   aria-label={`${item.name} 위시`}
                   onClick={() => toggleWish(item)}
-                  className="absolute top-0 right-0 flex size-9 cursor-pointer items-center justify-center text-pink"
+                  className="group/heart absolute top-0 right-0 flex size-9 cursor-pointer items-center justify-center text-pink"
                 >
-                  <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[22px]" fill={isWished(item) ? "currentColor" : "#FFFFFF"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-                    <path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z" />
-                  </svg>
+                  {/* 어두운 사진 위에서도 하트가 잘 보이게 흰 동그라미를 깐다. 마우스를 대면 분홍으로 차고, 누르는 동안 작아진다. */}
+                  <span className="flex size-6.5 items-center justify-center rounded-full bg-white/90 transition group-hover/heart:bg-[#ffc9d4] group-active/heart:scale-85 group-active/heart:bg-[#ffc9d4]">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4.5" fill={isWished(item) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round">
+                      <path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z" />
+                    </svg>
+                  </span>
                 </button>
+              )}
+              {/* 올린 사진이 있으면 사진 오른쪽 아래의 버튼으로 크게 본다. 바깥 상자는 사진과 같은 크기이고, 버튼만 눌린다. */}
+              {item.photo_path && (
+                <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-square items-end justify-end">
+                  <button
+                    type="button"
+                    aria-label={`${item.name} 사진 크게 보기`}
+                    onClick={() => setViewing(item)}
+                    className="group/expand pointer-events-auto flex size-9 cursor-pointer items-center justify-center text-ink"
+                  >
+                    <ExpandIcon className="size-6" />
+                  </button>
+                </div>
               )}
             </li>
           );
         })}
       </ul>
+      {viewing && <FullPhoto url={seriesPhotoUrl(viewing.photo_path)} alt={`${viewing.name} 사진`} onClose={() => setViewing(null)} />}
     </section>
   );
 }
