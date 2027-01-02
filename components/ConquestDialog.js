@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import CrownIcon from "@/components/CrownIcon";
 import { useSession } from "@/components/Session";
 import TeamFlag from "@/components/TeamFlag";
 import { buttonClass, mainButtonClass } from "@/components/ui";
@@ -60,6 +61,15 @@ export default function ConquestDialog({ news, color, goal, onSeen }) {
             <dt>돌려받은 포인트</dt>
             <dd className="text-lg font-semibold text-pink">+{news.refund}</dd>
           </div>
+          {news.conqueror && (
+            <div className="flex items-center justify-between gap-3 border-t border-mute py-3">
+              <dt className="shrink-0">정복자</dt>
+              <dd className="flex min-w-0 items-center gap-1.5 text-lg font-semibold">
+                <CrownIcon />
+                <span className="truncate">{news.conqueror}</span>
+              </dd>
+            </div>
+          )}
           {news.won && (
             <div className="flex justify-between gap-3 border-t border-mute py-3">
               <dt>내 정복 횟수</dt>
