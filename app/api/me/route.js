@@ -1,12 +1,13 @@
-import { check, readBody, readPhotoPath, removePhoto, route, UserError } from "@/lib/route";
+import { PROFILE_COLUMNS, toProfile } from "@/lib/profile";
+import { check, readBody, route, UserError } from "@/lib/route";
 
-// GET /api/me : 로그인한 사람의 닉네임, 프로필 사진, 내 작품, 보유하거나 위시한 구성품, 등록한 시리즈. 로그인하지 않았으면 user가 null이다.
+// GET /api/me : 로그인한 사람의 프로필, 내 작품, 보유하거나 위시한 구성품, 등록한 시리즈. 로그인하지 않았으면 user가 null이다.
 export const GET = route(
   async ({ db, userId }) => {
     if (!userId) return { user: null };
     const [profile, marks, favorites, registered] = (
       await Promise.all([
-        db.from("profiles").select("id, nickname, photo_path, collection_public").eq("id", userId).maybeSingle(),
+        db.from("profiles").select(`id, collection_public, ${PROFILE_COLUMNS}`).eq("id", userId).maybeSingle(),
         db.from("user_items").select("item_id, status, wished, items(series(works(id, name)))"),
         db.from("favorite_works").select("hidden, works(id, name)"),
         db.from("series").select("id, works(id, name)").eq("created_by", userId),
@@ -20,7 +21,9 @@ export const GET = route(
     const works = [...auto, ...favorites.map((f) => f.works)].filter((w) => !hidden.includes(w.id));
     return {
       user: {
-        ...profile,
+        id: profile.id,
+        collection_public: profile.collection_public,
+        ...toProfile(profile),
         works: [...new Map(works.map((w) => [w.id, w])).values()],
         owned_item_ids: marks.filter((m) => m.status === "owned").map((m) => m.item_id),
         wish_item_ids: marks.filter((m) => m.wished || m.status === "wish").map((m) => m.item_id),
@@ -32,17 +35,9 @@ export const GET = route(
   { login: false }
 );
 
-// PUT /api/me : 프로필 사진이나, 내 수집함을 공개할지를 바꾼다. photo_path가 null이면 기본 그림으로 돌아간다.
+// PUT /api/me : 내 수집함을 공개할지 바꾼다. 프로필은 /api/profile에서 바꾼다.
 export const PUT = route(async ({ db, userId, request }) => {
-  const body = await readBody(request);
-  if ("photo_path" in body) {
-    const photo_path = readPhotoPath(body.photo_path, userId);
-    const old = check(await db.from("profiles").select("photo_path").eq("id", userId).single());
-    check(await db.from("profiles").update({ photo_path }).eq("id", userId));
-    if (old.photo_path !== photo_path) await removePhoto(db, "profile-photos", old.photo_path);
-    return { id: userId };
-  }
-  const { collection_public } = body;
+  const { collection_public } = await readBody(request);
   if (typeof collection_public !== "boolean") throw new UserError(400, "공개할지 골라 주세요.");
   check(await db.from("profiles").update({ collection_public }).eq("id", userId));
   return { id: userId };

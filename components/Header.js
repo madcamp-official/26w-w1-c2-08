@@ -13,6 +13,7 @@ const MENU = [
   ["/", "도감"],
   ["/reviews", "구매 후기"],
   ["/collection", "내 수집함"],
+  ["/game", "땅따먹기"],
 ];
 
 export default function Header() {
