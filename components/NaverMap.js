@@ -63,7 +63,7 @@ function shopSign({ name, count }, selected) {
   return sign;
 }
 
-const pinSign = () => element("size-6 -translate-x-1/2 -translate-y-[135%] rotate-45 rounded-full rounded-br-none border-[6px] border-pink bg-white drop-shadow");
+const pinSign = () => element("size-6 -translate-x-1/2 -translate-y-[121%] rotate-45 rounded-full rounded-br-none border-[6px] border-pink bg-white drop-shadow");
 
 const hereSign = () => element("size-4 -translate-1/2 rounded-full border-[3px] border-white bg-[#2f55d4] shadow-[0_0_0_14px_rgb(47_85_212/0.18)]");
 
