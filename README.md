@@ -452,7 +452,7 @@ npm run dev
 3. 두 곳의 Redirect URI에 `https://<Supabase 프로젝트 ID>.supabase.co/auth/v1/callback`을 등록한다.
 4. Supabase의 Authentication > Sign In / Providers에서 Kakao와 Google을 켜고 각각의 ID와 Secret을 넣는다. Kakao는 "Allow users without an email"도 켠다.
 5. Supabase의 Authentication > URL Configuration에서 Redirect URLs에 `http://localhost:3000/**`와 `https://<배포 주소>/**`를 넣는다.
-6. 두 로그인이 되는 것을 확인하고 Email을 끈다. 켜 두면 남의 이메일로 가입할 수 있다.
+6. 두 로그인이 되는 것을 확인하고 Confirm email을 켠 뒤 Email을 끈다. 그러지 않으면 남의 이메일로 가입하거나 바꿔 적을 수 있다.
 
 ### 환경 변수
 
