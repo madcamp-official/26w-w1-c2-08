@@ -11,7 +11,7 @@ import { normalize, WORK_TYPES } from "@/lib/format";
 import { discardPhoto, uploadPhoto } from "@/lib/photo";
 import { parsePieces } from "@/lib/pieces.mjs";
 
-const GOODS_TYPES = ["아크릴 스탠드", "캔뱃지", "키링", "피규어", "인형", "기타"];
+export const GOODS_TYPES = ["아크릴 스탠드", "캔뱃지", "키링", "피규어", "인형", "기타"];
 const EMPTY = { workName: "", types: [], name: "", goodsType: GOODS_TYPES[0], price: "", currency: "원", pieces: "" };
 
 // 시리즈 등록 입력칸
