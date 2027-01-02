@@ -11,7 +11,7 @@ import { distanceText } from "@/lib/distance.mjs";
 import { isOld, seenText, stockText } from "@/lib/format";
 
 // 내가 올린 재고의 수정, 삭제 버튼. 다른 사람의 재고에는 나오지 않는다.
-function StockActions({ stock, onDeleted }) {
+export function StockActions({ stock, onDeleted }) {
   const router = useRouter();
   const { notify } = useSession();
   if (!stock.mine) return null;
@@ -28,7 +28,7 @@ function StockActions({ stock, onDeleted }) {
   return <EditDelete onEdit={() => router.push(`/stock/${stock.id}/edit`)} onDelete={remove} />;
 }
 
-// 매장 재고 화면의 카드. 카드를 누르면 시리즈 상세로 가고, 태그를 누르면 목록을 거른다.
+// 매장 재고 화면의 카드. 카드를 누르면 재고 상세로 가고, 태그를 누르면 목록을 거른다.
 // onMap: 핀을 누르면 지도에서 그 매장을 보여주는 함수. 지도를 꺼 두었으면 주지 않는다.
 export default function StockCard({ stock, onWork, onGoodsType, onMap, onDeleted }) {
   const { series } = stock;
@@ -44,7 +44,7 @@ export default function StockCard({ stock, onWork, onGoodsType, onMap, onDeleted
           <Tag round onClick={onGoodsType}>{series.goods_type}</Tag>
         </div>
         <h2 className="mt-1.5 text-base leading-[22px] wrap-anywhere">
-          <Link href={`/series/${stock.series_id}`} className={cardLinkClass}>
+          <Link href={`/stock/${stock.id}`} className={cardLinkClass}>
             {series.name}
           </Link>
         </h2>

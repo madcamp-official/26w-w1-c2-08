@@ -30,6 +30,7 @@ export function NewStock() {
 export function EditStock({ id }) {
   const { data, error } = useData(`/api/stock/${id}`);
   if (!data) return <p className="mt-7 text-sub">{error ?? "불러오는 중이에요."}</p>;
+  if (!data.stock.mine) return <p className="mt-7">내가 올린 재고만 고칠 수 있어요.</p>;
   return <StockForm old={data.stock} />;
 }
 

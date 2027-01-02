@@ -9,7 +9,7 @@ import { useLocation } from "@/lib/location";
 // - 한 번 연 지도는 다시 만들지 않고 계속 쓴다. 주소 찾기 같은 다른 네이버 기능은 부르지 않는다.
 const KEY = process.env.NEXT_PUBLIC_NAVER_MAP_KEY_ID;
 export const mapEnabled = Boolean(KEY) && process.env.NEXT_PUBLIC_MAP_OFF !== "1";
-const DAILY_LIMIT = 50;
+const DAILY_LIMIT = 200;
 
 // 오늘 연 횟수를 하나 늘린다. 한도를 넘었으면 false를 돌려준다.
 function countOpen() {

@@ -1,6 +1,7 @@
+import { shopKey } from "@/lib/format";
 import { check, readBody, readId, removePhoto, route, UserError } from "@/lib/route";
 import { readSpot, saveSpot } from "@/lib/shops";
-import { listStock, readStock } from "@/lib/stock";
+import { latestOnly, listStock, readStock } from "@/lib/stock";
 
 // 내가 올린 재고 하나를 찾는다. 남의 것이면 없는 것으로 본다.
 async function findMine(db, userId, id) {
@@ -9,8 +10,17 @@ async function findMine(db, userId, id) {
   return stock;
 }
 
-// GET /api/stock/번호 : 수정 화면에 채울 내용
-export const GET = route(async ({ db, userId, params }) => ({ stock: await findMine(db, userId, params.id) }));
+// GET /api/stock/번호 : 재고 하나와, 같은 매장에 있는 다른 시리즈의 재고(others). 누구나 볼 수 있다.
+export const GET = route(
+  async ({ db, userId, params }) => {
+    const [stock] = await listStock(db, userId, (q) => q.eq("id", readId(params.id)));
+    if (!stock) throw new UserError(404, "지워졌거나 없는 재고예요.");
+    const key = shopKey(stock.region, stock.shop_name);
+    const nearby = latestOnly(await listStock(db, userId, (q) => q.eq("region", stock.region)));
+    return { stock, others: nearby.filter((s) => s.series_id !== stock.series_id && shopKey(s.region, s.shop_name) === key) };
+  },
+  { login: false }
+);
 
 // PUT /api/stock/번호 : 고치기
 export const PUT = route(async ({ db, userId, params, request }) => {
