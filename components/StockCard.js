@@ -67,7 +67,7 @@ export default function StockCard({ stock, onWork, onGoodsType, onDeleted }) {
 // 시리즈 상세의 재고 한 칸. 왼쪽에 사진, 그 옆에 매장과 남은 수량이 나온다. 사진을 누르면 크게 보인다.
 export function StockRow({ stock, onDeleted }) {
   return (
-    <li className="relative flex gap-3 rounded-2xl bg-white p-2.5">
+    <li className="relative flex gap-2 rounded-2xl bg-white p-1.25">
       {stock.photo_url ? (
         <PhotoViewer
           url={stock.photo_url}
@@ -86,7 +86,7 @@ export function StockRow({ stock, onDeleted }) {
         <p className={`my-1 w-fit rounded-md px-2 font-semibold text-white ${amountColor(stock)}`}>{stockText(stock)}</p>
         <p className={seenColor(stock)}>{seenText(stock)}</p>
       </div>
-      <div className="absolute top-0 right-1">
+      <div className="absolute -top-1.25 right-0">
         <StockActions stock={stock} onDeleted={onDeleted} />
       </div>
     </li>
