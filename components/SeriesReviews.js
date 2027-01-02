@@ -54,9 +54,9 @@ export default function SeriesReviews({ series, onSaved }) {
       {!data && <p className="mt-3 text-sub">{error ?? "불러오는 중이에요."}</p>}
       {data?.reviews.length === 0 && open !== "new" && <EmptyBox className="mt-3">아직 후기가 없어요. 첫 후기를 남겨 보세요.</EmptyBox>}
 
-      <ul className="mt-3 space-y-1.25">
+      <ul className="mt-3 grid gap-1.25 sm:grid-cols-2">
         {data?.reviews.map((review) => (
-          <li key={review.id}>
+          <li key={review.id} className={open === review.id ? "sm:col-span-2" : ""}>
             {open === review.id ? (
               <ReviewForm series={series} old={review} onSaved={saved} onClose={() => setOpen(null)} />
             ) : (
@@ -78,7 +78,7 @@ function ReviewCard({ review, series, onEdit, onDelete }) {
   const index = series.items.findIndex((item) => item.id === review.items[0]?.id);
   const item = series.items[index];
   return (
-    <article className="relative flex gap-2.5 rounded-2xl bg-white p-1.25">
+    <article className="relative flex h-full gap-2.5 rounded-2xl bg-white p-1.25">
       {review.photo_url ? (
         <PhotoViewer
           url={review.photo_url}
