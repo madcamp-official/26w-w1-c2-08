@@ -1,6 +1,7 @@
 import { Do_Hyeon, IBM_Plex_Sans_KR } from "next/font/google";
 import { Suspense } from "react";
 import Header from "@/components/Header";
+import NicknameDialog from "@/components/NicknameDialog";
 import { SessionProvider } from "@/components/Session";
 import "./globals.css";
 
@@ -22,6 +23,7 @@ export default function RootLayout({ children }) {
             <Header />
           </Suspense>
           {children}
+          <NicknameDialog />
         </SessionProvider>
       </body>
     </html>

@@ -4,7 +4,7 @@
 begin;
 
 -- 1. 사용자 -------------------------------------------------------------
--- 이메일과 비밀번호는 Supabase가 auth.users에 따로 보관한다. 여기에는 닉네임만 둔다.
+-- 로그인 정보는 Supabase가 auth.users에 따로 보관한다. 여기에는 닉네임만 둔다.
 create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   nickname text not null check (char_length(trim(nickname)) between 1 and 20),

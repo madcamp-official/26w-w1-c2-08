@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import ItemPicture from "@/components/ItemPicture";
-import LoginForm from "@/components/LoginForm";
+import LoginButtons from "@/components/LoginButtons";
 
 export default function LoginPage() {
   return (
@@ -15,7 +15,7 @@ export default function LoginPage() {
         </div>
       </div>
       <Suspense>
-        <LoginForm />
+        <LoginButtons />
       </Suspense>
     </main>
   );
