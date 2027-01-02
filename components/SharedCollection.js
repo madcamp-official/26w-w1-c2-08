@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
+import TitleTag from "@/components/TitleTag";
 import { buttonClass, EmptyBox } from "@/components/ui";
 import { useData } from "@/lib/client";
 import { boughtText } from "@/lib/format";
@@ -22,8 +23,9 @@ export default function SharedCollection({ id }) {
   return (
     <>
       <div className="flex items-center gap-4">
-        <Avatar path={data.photo_path} className="size-16 sm:size-20" />
+        <Avatar path={data.photo_path} character={data.character} className="size-16 sm:size-20" />
         <div className="min-w-0">
+          <TitleTag title={data.title} />
           <h1 className="wrap-anywhere">{nickname}님의 수집함</h1>
           {reviews && (
             <p className="mt-1.5 text-sub">
