@@ -29,10 +29,7 @@ function StockActions({ stock, onDeleted }) {
 
 // 매장 재고 화면의 카드. 카드를 누르면 시리즈 상세로 가고, 태그를 누르면 목록을 거른다.
 export default function StockCard({ stock, onWork, onGoodsType, onDeleted }) {
-  const { user } = useSession();
   const { series } = stock;
-  const total = series.items.length;
-  const left = user ? series.items.filter((item) => !user.owned_item_ids.includes(item.id)).length : null;
 
   return (
     <li className={`flex flex-col overflow-hidden rounded-2xl bg-white ${linkCardClass}`}>
@@ -53,12 +50,7 @@ export default function StockCard({ stock, onWork, onGoodsType, onDeleted }) {
           {stock.shop_name}, {stock.region}
         </p>
         <p className={`text-[13px] font-semibold ${seenColor(stock)}`}>{seenText(stock)}</p>
-        {left !== null && (
-          <p className={`mt-0.5 text-[13px] font-semibold ${left > 0 ? "text-pink" : "text-sub"}`}>
-            {left > 0 ? `전 ${total}종 중 ${left}종이 아직 없어요` : "다 모은 시리즈예요"}
-          </p>
-        )}
-        <div className="mt-auto">
+        <div className="mt-auto -mr-2.5 ml-auto">
           <StockActions stock={stock} onDeleted={onDeleted} />
         </div>
       </div>
