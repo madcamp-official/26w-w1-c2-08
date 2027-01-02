@@ -76,8 +76,8 @@ function SeriesCard({ series: s, shopCount }) {
       </div>
       <div className="flex flex-1 flex-col px-3 pt-2.5 pb-3 text-[13px]">
         <div className="flex flex-wrap gap-1">
-          <Tag round>{s.works.name}</Tag>
-          <Tag>{s.goods_type}</Tag>
+          <Tag>{s.works.name}</Tag>
+          <Tag round>{s.goods_type}</Tag>
         </div>
         <h2 className="mt-1.5 text-base leading-[22px] wrap-anywhere">
           <Link href={`/series/${s.id}`} className={cardLinkClass}>

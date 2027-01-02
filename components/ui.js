@@ -8,6 +8,8 @@ const BUTTON =
 export const buttonClass = `${BUTTON} border-ink bg-white font-medium`;
 export const mainButtonClass = `${BUTTON} border-pink bg-pink font-semibold text-white`;
 export const inputClass = "min-h-11 w-full min-w-0 rounded-[10px] border-[1.5px] border-edge bg-white px-3 text-[15px]";
+// 거르기 상자처럼 여러 개가 모인 곳에 쓰는 작은 입력칸. 휴대폰에서는 손가락으로 누르기 쉽게 조금 더 크다.
+export const smallInputClass = "min-h-9 w-full min-w-0 rounded-lg border border-edge bg-white px-2.5 text-sm sm:min-h-8";
 export const iconButtonClass = "flex w-11 cursor-pointer items-center justify-center text-sub";
 export const panelClass = "rounded-2xl bg-white p-5 sm:p-7";
 
@@ -23,7 +25,7 @@ export const cardLinkClass = "outline-none after:absolute after:inset-0";
 export const photoBoxClass = "ring-1 ring-white";
 export const pressableBoxClass = "transition-shadow select-none [-webkit-touch-callout:none] hover:ring-ink active:ring-ink [&_img]:pointer-events-none";
 
-// 작품과 굿즈 종류 태그. 작품은 둥글게(round), 종류는 네모나게 그린다. onClick을 주면 눌리는 버튼이 된다.
+// 작품과 굿즈 종류 태그. 작품은 네모나게, 종류는 둥글게(round) 그린다. onClick을 주면 눌리는 버튼이 된다.
 export function Tag({ round = false, onClick, children }) {
   const style = `border border-track bg-bg px-2 py-0.5 text-xs leading-[18px] font-medium ${round ? "rounded-full" : "rounded-md"}`;
   if (!onClick) return <span className={style}>{children}</span>;
@@ -53,8 +55,9 @@ export function Field({ label, hint, group = false, children }) {
 }
 
 // 글자를 쓰는 칸. 적은 내용을 한 번에 지우는 x 버튼이 오른쪽 위에 있다.
-// as="textarea"면 여러 줄을 쓴다. children은 x 왼쪽에 놓을 버튼이고, className은 칸 전체의 너비와 여백이다. large는 검색칸에서만 쓴다.
-export function ClearableInput({ as: Tag = "input", label, value, onChange, children, large = false, className = "", ...inputProps }) {
+// as="textarea"면 여러 줄을 쓴다. children은 x 왼쪽에 놓을 버튼이고, className은 칸 전체의 너비와 여백이다.
+// small이면 작은 칸이고, search면 왼쪽에 돋보기 자리를 비운다.
+export function ClearableInput({ as: Tag = "input", label, value, onChange, children, small = false, search = false, className = "", ...inputProps }) {
   const input = useRef(null);
   function clear() {
     onChange("");
@@ -70,9 +73,9 @@ export function ClearableInput({ as: Tag = "input", label, value, onChange, chil
         aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`${inputClass} block ${Tag === "textarea" ? "py-2" : ""} ${children ? "pr-22" : "pr-11"} ${large ? "h-[52px] pl-12" : ""} ${hideBuiltIn}`}
+        className={`${small ? smallInputClass : inputClass} block ${Tag === "textarea" ? "py-2" : ""} ${children ? "pr-22" : "pr-11"} ${search ? "pl-11" : ""} ${hideBuiltIn}`}
       />
-      <span className={`absolute right-0 flex h-11 ${large ? "top-1" : "top-0"}`}>
+      <span className={`absolute top-0 right-0 flex ${small ? "h-9 sm:h-8" : "h-11"}`}>
         {children}
         <button
           type="button"
@@ -89,12 +92,12 @@ export function ClearableInput({ as: Tag = "input", label, value, onChange, chil
   );
 }
 
-// 돋보기가 있는 큰 검색칸
+// 돋보기가 있는 검색칸
 export function SearchInput(props) {
   return (
     <div className="relative">
-      <ClearableInput type="search" {...props} large />
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="pointer-events-none absolute top-4 left-4 size-5 text-sub" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+      <ClearableInput type="search" {...props} search />
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="pointer-events-none absolute top-3 left-3.5 size-5 text-sub" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
         <circle cx="11" cy="11" r="6.5" />
         <path d="M16 16l4.5 4.5" />
       </svg>
@@ -103,17 +106,19 @@ export function SearchInput(props) {
 }
 
 // 눌러서 고르는 버튼. options는 [값, 이름] 목록이고, selected는 그 값이 골라졌는지 알려 주는 함수다.
-// round면 둥근 버튼이다(작품, 구성품). fill이면 버튼들이 칸 너비를 똑같이 나눠 가진다. children은 버튼 옆에 이어서 놓을 입력칸이다.
-export function Choices({ options, selected, onPick, round = false, fill = false, children }) {
+// round면 둥근 버튼이다(종류, 구성품). small이면 거르기 상자에 쓰는 작고 가벼운 버튼이다. fill이면 버튼들이 칸 너비를 똑같이 나눠 가진다. children은 버튼 옆에 이어서 놓을 입력칸이다.
+export function Choices({ options, selected, onPick, round = false, small = false, fill = false, children }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className={`flex flex-wrap ${small ? "gap-1.5" : "gap-2"}`}>
       {options.map(([value, name]) => (
         <button
           key={value}
           type="button"
           aria-pressed={selected(value)}
           onClick={() => onPick(value)}
-          className={`min-h-11 cursor-pointer border-[1.5px] px-4 text-[15px] font-medium ${round ? "rounded-full" : "rounded-[10px]"} ${fill ? "flex-1" : ""} ${
+          className={`cursor-pointer ${small ? "min-h-9 border px-3 text-sm sm:min-h-8" : "min-h-11 border-[1.5px] px-4 text-[15px] font-medium"} ${
+            round ? "rounded-full" : small ? "rounded-lg" : "rounded-[10px]"
+          } ${fill ? "flex-1" : ""} ${
             selected(value) ? "border-ink bg-ink text-white" : "border-edge bg-white"
           }`}
         >

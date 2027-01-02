@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useSession } from "@/components/Session";
 import StockCard from "@/components/StockCard";
-import { buttonClass, Choices, EmptyBox, inputClass, SearchInput } from "@/components/ui";
+import { buttonClass, Choices, EmptyBox, SearchInput, smallInputClass } from "@/components/ui";
 import WorkPicker, { AddTagButton } from "@/components/WorkPicker";
 import { useData } from "@/lib/client";
 import { isSoldOut, normalize, REGIONS, WORK_TYPES } from "@/lib/format";
@@ -56,10 +56,10 @@ export default function StockPage() {
           value={filter.text}
           onChange={(text) => change({ text })}
         />
-        <div className="mt-7 space-y-3 rounded-2xl bg-white p-4 sm:px-5">
+        <div className="mt-3 space-y-2.5 rounded-2xl bg-white p-3 sm:space-y-2 sm:px-4">
           {(user || works.length > 0) && (
             <FilterRow label={user ? "내 작품" : "작품"}>
-              <Choices round options={toOptions(works)} selected={(v) => v === filter.work} onPick={(work) => change({ work })}>
+              <Choices small options={toOptions(works)} selected={(v) => v === filter.work} onPick={(work) => change({ work })}>
                 {user && <AddTagButton label="작품 추가" open={addingWork} onClick={() => setAddingWork(!addingWork)} />}
               </Choices>
             </FilterRow>
@@ -68,17 +68,19 @@ export default function StockPage() {
           {goodsTypes.length > 0 && (
             <FilterRow label="종류">
               <Choices
+                small
+                round
                 options={toOptions(shownTypes)}
                 selected={(v) => v === filter.goodsType}
                 onPick={(goodsType) => change({ goodsType })}
               >
                 {goodsTypes.length > GOODS_TYPE_LIMIT && (
-                  <AddTagButton label="종류 더 보기" open={allTypes} onClick={() => setAllTypes(!allTypes)} />
+                  <AddTagButton round label="종류 더 보기" open={allTypes} onClick={() => setAllTypes(!allTypes)} />
                 )}
               </Choices>
             </FilterRow>
           )}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <FilterSelect label="지역" options={toOptions(REGIONS)} value={filter.region} onPick={(region) => change({ region })} />
             <FilterSelect
               label="작품 분류"
@@ -127,7 +129,7 @@ export default function StockPage() {
 function FilterRow({ label, children }) {
   return (
     <div role="group" aria-label={label} className="gap-2 sm:flex">
-      <span className="mb-1.5 block text-sm font-medium text-sub sm:mb-0 sm:w-14 sm:shrink-0 sm:leading-[44px]">{label}</span>
+      <span className="mb-1 block text-sm text-sub sm:mb-0 sm:w-14 sm:shrink-0 sm:leading-8">{label}</span>
       {children}
     </div>
   );
@@ -136,9 +138,9 @@ function FilterRow({ label, children }) {
 function FilterSelect({ label, options, value, onPick }) {
   return (
     <label className="flex items-center gap-2">
-      <span className="min-w-14 text-sm font-medium text-sub">{label}</span>
-      <span className="w-28 sm:w-40">
-        <select value={value} onChange={(e) => onPick(e.target.value)} className={inputClass}>
+      <span className="min-w-14 text-sm text-sub">{label}</span>
+      <span className="w-24 sm:w-28">
+        <select value={value} onChange={(e) => onPick(e.target.value)} className={smallInputClass}>
           {options.map(([value, name]) => (
             <option key={value} value={value}>
               {name}
@@ -152,8 +154,8 @@ function FilterSelect({ label, options, value, onPick }) {
 
 function Check({ label, checked, onChange }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-[15px] font-medium">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-[22px] accent-pink" />
+    <label className="flex min-h-9 cursor-pointer items-center gap-1.5 text-sm sm:min-h-8">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-4.5 accent-pink" />
       {label}
     </label>
   );

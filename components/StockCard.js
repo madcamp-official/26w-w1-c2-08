@@ -36,10 +36,10 @@ export default function StockCard({ stock, onWork, onGoodsType, onDeleted }) {
       <StockPhoto stock={stock} url={stock.photo_url} alt={`${stock.shop_name} 진열대 사진`} small />
       <div className="flex flex-1 flex-col px-3 pt-2.5 pb-3 text-sm">
         <div className="flex flex-wrap gap-1">
-          <Tag round onClick={onWork}>
+          <Tag onClick={onWork}>
             {series.works.name}
           </Tag>
-          <Tag onClick={onGoodsType}>{series.goods_type}</Tag>
+          <Tag round onClick={onGoodsType}>{series.goods_type}</Tag>
         </div>
         <h2 className="mt-1.5 text-base leading-[22px] wrap-anywhere">
           <Link href={`/series/${stock.series_id}`} className={cardLinkClass}>

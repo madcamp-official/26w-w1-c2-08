@@ -1,6 +1,6 @@
 import { check, route } from "@/lib/route";
 
-// GET /api/me : 로그인한 사람의 닉네임, 내 작품, 보유하거나 위시한 구성품, 직접 추가한 작품, 등록한 시리즈. 로그인하지 않았으면 user가 null이다.
+// GET /api/me : 로그인한 사람의 닉네임, 내 작품, 보유하거나 위시한 구성품, 등록한 시리즈. 로그인하지 않았으면 user가 null이다.
 export const GET = route(
   async ({ db, userId }) => {
     if (!userId) return { user: null };
@@ -14,15 +14,16 @@ export const GET = route(
     ).map(check);
     if (!profile) return { user: null };
 
-    // 내 작품: 보유나 위시로 표시했거나, 직접 등록했거나, 직접 추가한 작품
-    const works = [...marks.map((m) => m.items.series.works), ...registered.map((s) => s.works), ...favorites.map((f) => f.works)];
+    // 내 작품: 보유나 위시로 표시했거나 시리즈를 등록해서 저절로 들어간 작품(auto)과, 직접 추가한 작품
+    const auto = [...marks.map((m) => m.items.series.works), ...registered.map((s) => s.works)];
+    const works = [...auto, ...favorites.map((f) => f.works)];
     return {
       user: {
         ...profile,
         works: [...new Map(works.map((w) => [w.id, w])).values()],
         owned_item_ids: marks.filter((m) => m.status === "owned").map((m) => m.item_id),
         wish_item_ids: marks.filter((m) => m.wished || m.status === "wish").map((m) => m.item_id),
-        favorite_work_ids: favorites.map((f) => f.works.id),
+        auto_work_ids: [...new Set(auto.map((w) => w.id))],
         series_ids: registered.map((s) => s.id),
       },
     };
