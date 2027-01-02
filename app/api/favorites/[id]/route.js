@@ -1,13 +1,15 @@
-import { check, readId, route } from "@/lib/route";
+import { check, readBody, readId, route, UserError } from "@/lib/route";
 
-// PUT /api/favorites/작품번호 : 작품을 내 작품에 직접 추가하기. 이미 있으면 그대로 둔다.
-export const PUT = route(async ({ db, userId, params }) => {
+// PUT /api/favorites/작품번호 : 작품을 내 작품에 넣기(hidden: false). 저절로 들어간 작품은 hidden: true로 뺀다.
+export const PUT = route(async ({ db, userId, params, request }) => {
   const work_id = readId(params.id);
-  check(await db.from("favorite_works").upsert({ user_id: userId, work_id }, { onConflict: "user_id,work_id", ignoreDuplicates: true }));
+  const { hidden } = await readBody(request);
+  if (typeof hidden !== "boolean") throw new UserError(400, "작품을 다시 골라 주세요.");
+  check(await db.from("favorite_works").upsert({ user_id: userId, work_id, hidden }, { onConflict: "user_id,work_id" }));
   return { id: work_id };
 });
 
-// DELETE /api/favorites/작품번호 : 직접 추가한 작품 빼기. 보유나 위시 때문에 나온 작품은 계속 나온다.
+// DELETE /api/favorites/작품번호 : 직접 넣은 작품 빼기
 export const DELETE = route(async ({ db, userId, params }) => {
   const work_id = readId(params.id);
   check(await db.from("favorite_works").delete().eq("user_id", userId).eq("work_id", work_id));

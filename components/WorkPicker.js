@@ -46,13 +46,15 @@ export default function WorkPicker({ onRemoved }) {
   const found = works.filter((work) => normalize(work.name).includes(normalize(text)));
 
   async function toggle(id) {
-    if (user.auto_work_ids.includes(id)) return notify("보유나 하트를 표시했거나 시리즈를 등록한 작품이에요.");
     if (saving.current.has(id)) return;
     saving.current.add(id);
     const add = !isMine(id);
     setChanged((old) => ({ ...old, [id]: add }));
     try {
-      await request(`/api/favorites/${id}`, add ? "PUT" : "DELETE");
+      // 저절로 들어간 작품은 줄을 지워도 다시 나오므로, 뺐다고 적어 둔다. 보유와 위시 기록은 그대로다.
+      const auto = user.auto_work_ids.includes(id);
+      if (add || auto) await request(`/api/favorites/${id}`, "PUT", { hidden: !add });
+      else await request(`/api/favorites/${id}`, "DELETE");
       if (!add) onRemoved(works.find((work) => work.id === id).name);
       reloadUser();
     } catch (error) {
