@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ItemPicture from "@/components/ItemPicture";
 import NaverMap, { mapEnabled } from "@/components/NaverMap";
 import { ExpandIcon, FullPhoto } from "@/components/PhotoViewer";
 import { useSession } from "@/components/Session";
 import { StockActions } from "@/components/StockCard";
 import { amountColor, seenColor } from "@/components/StockPhoto";
-import { buttonClass, PinIcon, Tag } from "@/components/ui";
+import { buttonClass, Tag } from "@/components/ui";
 import { useData } from "@/lib/client";
 import { distance, distanceText } from "@/lib/distance.mjs";
 import { isOld, priceText, seenText, stockText } from "@/lib/format";
@@ -116,19 +116,24 @@ function Row({ name, className = "", children }) {
   );
 }
 
-// 매장 이름, 거리, 지도. 지도는 버튼을 눌렀을 때만 연다.
+// 매장 위치 지도, 이름, 거리. 지도는 화면을 열 때 한 번 부른다.
 function Shop({ stock }) {
   const { spot } = stock;
   const { here, locate } = useLocation();
-  const [open, setOpen] = useState(false);
+  const showMap = Boolean(spot) && mapEnabled;
 
-  function openMap() {
-    setOpen(true);
-    if (!here) locate({ quiet: true });
-  }
+  // 전에 위치를 허용한 사람에게만 거리를 바로 보여준다. 화면을 열자마자 허용할지 묻지는 않는다.
+  useEffect(() => {
+    if (!spot || here) return;
+    navigator.permissions?.query({ name: "geolocation" }).then(
+      ({ state }) => state === "granted" && locate({ quiet: true }),
+      () => {}
+    );
+  }, [spot, here, locate]);
+
   return (
     <section className="overflow-hidden rounded-2xl bg-white">
-      {open && <NaverMap center={spot} pin={spot} className="h-56 rounded-none" />}
+      {showMap && <NaverMap center={spot} pin={spot} className="h-56 rounded-none" />}
       <div className="p-4 sm:px-5">
         <h2 className="wrap-anywhere">{stock.shop_name}</h2>
         <p className="text-[15px] text-sub">
@@ -140,13 +145,7 @@ function Shop({ stock }) {
           )}
         </p>
         {!spot && <p className="mt-2 text-sm text-sub">아직 위치를 모르는 매장이에요.</p>}
-        {spot && mapEnabled && !open && (
-          <button type="button" onClick={openMap} className={`${buttonClass} mt-3 w-full gap-1.5`}>
-            <PinIcon />
-            지도에서 보기
-          </button>
-        )}
-        {open && (
+        {showMap && (
           <Link href={`/stock?map=${spot.id}`} className={`${buttonClass} mt-3 w-full`}>
             근처 매장도 보기
           </Link>
