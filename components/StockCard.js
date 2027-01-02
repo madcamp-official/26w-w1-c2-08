@@ -36,29 +36,31 @@ export default function StockCard({ stock, onWork, onGoodsType, onDeleted }) {
 
   return (
     <li className={`flex flex-col overflow-hidden rounded-2xl bg-white ${linkCardClass}`}>
-      <StockPhoto stock={stock} url={stock.photo_url} alt={`${stock.shop_name} 진열대 사진`} />
-      <div className="px-5 pt-3 pb-4">
-        <div className="flex flex-wrap gap-1.5">
+      <StockPhoto stock={stock} url={stock.photo_url} alt={`${stock.shop_name} 진열대 사진`} small />
+      <div className="flex flex-1 flex-col px-3 pt-2.5 pb-3 text-sm">
+        <div className="flex flex-wrap gap-1">
           <Tag round onClick={onWork}>
             {series.works.name}
           </Tag>
           <Tag onClick={onGoodsType}>{series.goods_type}</Tag>
         </div>
-        <h2 className="mt-1.5 text-[19px] leading-[27px] wrap-anywhere">
+        <h2 className="mt-1.5 text-base leading-[22px] wrap-anywhere">
           <Link href={`/series/${stock.series_id}`} className={cardLinkClass}>
             {series.name}
           </Link>
         </h2>
-        <p className="text-[15px] wrap-anywhere">
+        <p className="wrap-anywhere">
           {stock.shop_name}, {stock.region}
         </p>
-        <p className={`text-sm font-semibold ${seenColor(stock)}`}>{seenText(stock)}</p>
+        <p className={`text-[13px] font-semibold ${seenColor(stock)}`}>{seenText(stock)}</p>
         {left !== null && (
-          <p className={`mt-1.5 text-sm font-semibold ${left > 0 ? "text-pink" : "text-sub"}`}>
+          <p className={`mt-0.5 text-[13px] font-semibold ${left > 0 ? "text-pink" : "text-sub"}`}>
             {left > 0 ? `전 ${total}종 중 ${left}종이 아직 없어요` : "다 모은 시리즈예요"}
           </p>
         )}
-        <StockActions stock={stock} onDeleted={onDeleted} />
+        <div className="mt-auto">
+          <StockActions stock={stock} onDeleted={onDeleted} />
+        </div>
       </div>
     </li>
   );

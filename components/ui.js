@@ -12,9 +12,10 @@ export const iconButtonClass = "flex w-11 cursor-pointer items-center justify-ce
 export const panelClass = "rounded-2xl bg-white p-5 sm:p-7";
 
 // 어디를 눌러도 들어가는 카드. 카드에 linkCardClass를, 안의 링크에 cardLinkClass를 준다.
+// 사진 칸처럼 평소에는 얇은 흰색 선이고, 마우스를 대거나 누르는 동안 검정 선이 된다.
 // 링크의 after가 카드를 덮어서 카드 전체가 눌린다. 카드 안에서 따로 눌러야 하는 버튼에는 relative z-10을 준다.
 export const linkCardClass =
-  "relative isolate ring-ink transition-shadow hover:ring-2 has-[h2_a:focus-visible]:ring-2";
+  "relative isolate ring-1 ring-white transition-shadow hover:ring-ink active:ring-ink has-[h2_a:focus-visible]:ring-2 has-[h2_a:focus-visible]:ring-ink";
 export const cardLinkClass = "outline-none after:absolute after:inset-0";
 
 // 사진 칸의 테두리. 평소에는 얇은 흰색 선이고, 누를 수 있는 칸에는 pressableBoxClass도 줘서
@@ -24,7 +25,7 @@ export const pressableBoxClass = "transition-shadow select-none [-webkit-touch-c
 
 // 작품과 굿즈 종류 태그. 작품은 둥글게(round), 종류는 네모나게 그린다. onClick을 주면 눌리는 버튼이 된다.
 export function Tag({ round = false, onClick, children }) {
-  const style = `border border-track bg-bg px-3 py-0.5 text-sm leading-6 font-medium ${round ? "rounded-full" : "rounded-md"}`;
+  const style = `border border-track bg-bg px-2 py-0.5 text-xs leading-[18px] font-medium ${round ? "rounded-full" : "rounded-md"}`;
   if (!onClick) return <span className={style}>{children}</span>;
   return (
     <button type="button" onClick={onClick} className={`${style} relative z-10 cursor-pointer hover:border-ink`}>

@@ -34,8 +34,8 @@
   .page {
     @apply mx-auto w-full max-w-[1184px] px-4 pt-6 pb-12 sm:px-8 sm:pt-8;
   }
-  /* 카드 목록 */
+  /* 카드 목록. 넓은 화면에서는 한 줄에 5개, 휴대폰에서는 1개가 나온다. */
   .cards {
-    @apply grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-5;
+    @apply grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-3;
   }
 }
