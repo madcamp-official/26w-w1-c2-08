@@ -80,10 +80,10 @@
 | 도감 거르기 | 사용자는 도감에서 내 작품, 분류, 종류, 모은 상태로 시리즈를 거를 수 있다 | 선택 |
 | 수집함 공개 | 사용자는 내 수집함을 공개해 다른 팬에게 구매 후기를 모아 자랑하고, 공개된 다른 사람의 후기를 모아 볼 수 있다 | 선택 |
 | 카드 태그로 거르기 | 사용자는 카드의 작품·종류 태그를 눌러 같은 것만 모아 볼 수 있다 | 선택 |
-| 팀과 캐릭터 고르기 (예정) | 사용자는 좋아하는 작품을 팀으로 고르고, 후기를 쓴 구성품을 내 캐릭터로 정할 수 있다 | 선택 |
-| 포인트 받기 (예정) | 사용자는 매장 위치를 처음 찍거나 재고와 후기를 올리면 포인트를 받는다 | 선택 |
+| 팀과 캐릭터 고르기 (예정) | 사용자는 좋아하는 작품을 팀으로 고르고, 기본 캐릭터나 후기를 쓴 구성품을 내 캐릭터로 정할 수 있다 | 선택 |
+| 포인트 받기 (예정) | 사용자는 매장 위치를 처음 찍거나, 재고를 사진과 함께 올리거나, 공개 후기를 쓰면 포인트를 받는다 | 선택 |
 | 섬에 투자하기 (예정) | 사용자는 섬을 골라 포인트를 투자하고, 팀별로 나뉜 땅과 팀 순위를 볼 수 있다 | 선택 |
-| 섬 이름 짓기 (예정) | 섬 대장은 자기 팀이 차지한 섬의 이름을 지을 수 있다 | 선택 |
+| 섬 이름 짓기 (예정) | 섬 대장은 자기 팀이 차지한 섬의 이름을 한 번 지을 수 있다 | 선택 |
 
 ### 세부 규칙
 **작품과 도감**
@@ -147,20 +147,21 @@
 
 **땅따먹기: 팀과 포인트 (예정)**
 - 구경은 누구나 할 수 있고, 투자는 로그인하고 팀을 골라야 할 수 있다.
-- 도감에 있는 작품이면 무엇이든 팀이 된다. 팀은 한 번 고르면 바꿀 수 없다.
-- 내 캐릭터는 내가 후기를 쓴 구성품 중에서 고르고, 언제든 바꿀 수 있다. 고르지 않으면 기본 캐릭터가 나온다.
+- 도감에 있는 작품이면 무엇이든 팀이 된다. 팀은 언제든 바꿀 수 있지만, 이미 투자한 점수는 원래 팀에 남는다.
+- 기본 캐릭터인 별, 여우, 버섯, 곰은 누구나 쓸 수 있다. 구매 후기를 쓰면 그 구성품도 내 캐릭터로 고를 수 있다. 언제든 바꿀 수 있다.
 - 팀은 작품 이름과 색으로만 나타내고, 작품의 공식 그림이나 로고는 쓰지 않는다.
 - 포인트는 아래와 같이 받는다.
 
 | 한 일 | 포인트 |
 |---|---|
 | 매장 위치를 맨 처음 찍기 | 30 |
-| 3일 넘게 확인되지 않은 재고를 새로 확인해 올리기 | 20 |
-| 그 밖의 재고 올리기 | 10 |
+| 3일 넘게 확인되지 않은 재고를 새로 확인해 사진과 함께 올리기 | 20 |
+| 그 밖의 재고를 사진과 함께 올리기 | 10 |
 | 공개 구매 후기 쓰기 | 10 |
 
+- 거짓 재고를 줄이려고 사진이 없는 재고에는 포인트를 주지 않는다.
 - 같은 매장의 같은 시리즈 재고는 하루에 한 번만 포인트를 받는다. 하루에 받을 수 있는 포인트는 모두 더해 100까지다.
-- 재고나 후기를 지우면 그만큼 포인트도 빠진다. 남은 포인트가 모자라면 투자할 수 없다.
+- 게임이 생기기 전에 올린 글도 포인트로 센다. 재고나 후기를 지우면 그만큼 포인트도 빠진다. 남은 포인트가 모자라면 투자할 수 없다.
 - 매장을 맨 처음 찍은 사람의 닉네임은 재고 상세에 "첫 발견"으로 보인다.
 
 **땅따먹기: 섬 (예정)**
@@ -172,10 +173,13 @@
 - 팀 순위는 차지한 땅과 한 사람당 점수, 두 가지로 보여준다. 사람이 적은 팀도 1등을 할 수 있게 하기 위해서다.
 
 **땅따먹기: 섬 이름 (예정)**
-- 1등 팀에서 최근 7일 동안 그 섬에 가장 많이 투자한 사람이 섬 대장이 되어 이름을 짓는다.
-- 이름은 10자까지이고 하루에 한 번 바꿀 수 있다. 욕설 같은 금지어는 서버에서 막는다.
-- 지은 이름은 그 팀이 1등인 동안만 보인다. 이름이 없으면 "홍대 섬"처럼 지역 이름으로 보인다.
-- 지도에는 섬 이름과 대장의 닉네임이 보이고, 원래 지역 이름은 섬을 누르면 볼 수 있다.
+- 1등 팀에 있는 사람 중에서 최근 7일 동안 그 섬에 가장 많이 투자한 사람이 섬 대장이다. 팀을 옮기면 대장 자리에서도 내려온다.
+- 대장의 이름 왼쪽에는 왕관이, 내 이름 옆에는 "대장!"이 붙는다.
+- 새로 대장이 되면 땅따먹기에 들어왔을 때나 투자해서 1등이 된 순간에 이름 짓기 팝업이 뜬다.
+- 이름은 10자까지이고 한 번 지으면 바꿀 수 없다. 욕설 같은 금지어는 서버에서 막는다.
+- 같은 팀에서 대장이 바뀌면 새 대장이 다시 지을 수 있고, 그전까지는 앞 대장이 지은 이름이 보인다.
+- 다른 팀이 섬을 차지하면 이름이 사라지고 새 대장이 짓는다. 섬을 되찾아도 예전 이름은 돌아오지 않는다.
+- 이름이 없으면 "홍대 섬"처럼 지역 이름으로 보인다. 지도에는 섬 이름과 대장의 닉네임이 보이고, 원래 지역 이름은 섬을 누르면 볼 수 있다.
 
 **사진**
 - 사진을 올릴 때 크기를 줄이고, 사진에 담긴 위치 정보를 지운다.
@@ -237,8 +241,8 @@ flowchart TD
 | 구매 후기 쓰기 | 시리즈 선택(구매 후기 화면에서 쓸 때), 구성품 선택, 사진, 후기, 지역·산 곳, 산 날짜, 공개 설정 | 후기를 써서 올린다 | 시리즈 상세와 구매 후기 화면 안에서 열린다 |
 | 내 수집함 | 공개 설정, 모으는 시리즈, 위시, 내가 쓴 후기, 내가 올린 재고 | 기록을 다시 보고 고치거나 지운다 | 본인만 볼 수 있다 |
 | 다른 사람 수집함 | 프로필 사진, 이름, 공개한 구매 후기 목록 | 다른 팬의 후기를 모아 보고 시리즈 상세로 간다 | 공개하지 않은 사람은 프로필 사진과 이름만, 선택 기능 |
-| 땅따먹기 (예정) | 내 캐릭터와 남은 포인트, 섬 지도(팀 색 칸, 깃발, 섬 이름, 대장), 고른 섬의 팀별 땅과 점수, 투자 버튼, 포인트 받는 방법, 팀 순위 | 섬을 골라 포인트를 투자하고, 섬 대장이면 이름을 짓는다 | 1등이 되면 화면 위에 알려준다 |
-| 팀과 캐릭터 고르기 (예정) | 팀 목록(사람 수, 차지한 땅), 캐릭터 목록, 미리보기 | 팀과 캐릭터를 고르고 시작한다 | 땅따먹기에 처음 들어가면 먼저 보인다 |
+| 땅따먹기 (예정) | 내 캐릭터와 남은 포인트, 대장 표시, 섬 지도(팀 색 칸, 깃발, 섬 이름, 대장), 고른 섬의 팀별 땅과 점수, 투자 버튼, 포인트 받는 방법, 팀 순위 | 섬을 골라 포인트를 투자한다 | 대장이 되면 섬 이름 짓기 팝업이 뜬다 |
+| 팀과 캐릭터 고르기 (예정) | 작품 찾기, 팀 목록(사람 수, 차지한 땅), 기본 캐릭터 4개와 후기를 쓴 구성품, 미리보기 | 팀과 캐릭터를 고르고 시작한다 | 나중에 바꿀 때도 같은 화면. 팀을 옮기기 전에 점수가 남는다고 알려준다 |
 
 ---
 
@@ -260,9 +264,9 @@ flowchart TD
 | stock_reports | 매장 재고 정보(지역, 매장, 수량, 본 날, 사진) |
 | reviews | 구매 후기(글, 사진, 산 곳, 산 날짜, 공개 여부) |
 | review_items | 후기에서 고른 구성품 |
-| game_players | (예정) 땅따먹기에서 고른 팀(작품)과 내 캐릭터(구성품) |
+| game_players | (예정) 땅따먹기에서 고른 팀(작품)과 내 캐릭터(기본 캐릭터 또는 구성품) |
 | investments | (예정) 누가 어느 섬에 몇 점을 투자했는지와 그때의 팀 |
-| island_names | (예정) 섬 대장이 지은 섬 이름 |
+| island_names | (예정) 섬 대장이 지은 섬 이름과, 다른 팀에 섬을 뺏겨 끝난 시각 |
 
 ### 주요 테이블 스키마
 
@@ -342,8 +346,9 @@ create table user_items (
 -- 아래 세 테이블은 만들 예정이다.
 create table game_players (
   user_id uuid primary key references profiles (id) on delete cascade,
-  work_id bigint not null references works (id),           -- 팀. 한 번 고르면 바꿀 수 없다
-  item_id bigint references items (id) on delete set null, -- 내 캐릭터. 없으면 기본 캐릭터
+  work_id bigint not null references works (id),           -- 팀
+  item_id bigint references items (id) on delete set null, -- 내 캐릭터로 고른 구성품. 없으면 basic을 쓴다
+  basic text not null default '별' check (basic in ('별', '여우', '버섯', '곰')),
   created_at timestamptz not null default now()
 );
 
@@ -359,10 +364,11 @@ create table investments (
 create table island_names (
   id bigint generated always as identity primary key,
   region text not null,
-  work_id bigint not null references works (id),          -- 이 팀이 1등일 때만 이름이 보인다
+  work_id bigint not null references works (id),
   name text not null check (char_length(trim(name)) between 1 and 10),
   created_by uuid references profiles (id) on delete set null,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  ended_at timestamptz                                    -- 다른 팀이 섬을 차지한 시각. 비어 있는 이름만 보인다
 );
 ```
 
@@ -395,10 +401,10 @@ create table island_names (
 | POST | `/api/reviews` | 후기 쓰기. 산 구성품을 보유로 표시하고, 재고도 함께 올릴 수 있음 | `{ series_id, item_ids, body, photo_path, region, shop_name, bought_precision, bought_on, is_public, stock_quantity, stock_level }` | `{ id }` | 로그인 |
 | PUT | `/api/reviews/:id` | 후기 수정 | 후기 쓰기와 같음. 재고는 함께 올릴 수 없음 | `{ id }` | 쓴 사람 |
 | DELETE | `/api/reviews/:id` | 후기와 사진 삭제. 보유 표시는 남음 | 없음 | `{ id }` | 쓴 사람 |
-| GET | `/api/game` | (예정) 섬마다 팀별 점수와 땅, 내 포인트 | 없음 | `{ islands: [{ region, size, name, captain, teams: [{ work_id, name, points, cells }] }], teams: [{ work_id, name, people, points, cells }], me: { work_id, item_id, points, first_count } }`. `name`과 `captain`은 없으면 `null`, 로그인하지 않았거나 팀을 고르지 않았으면 `me`가 `null` | 선택 |
-| PUT | `/api/game/player` | (예정) 팀과 캐릭터 고르기. 팀은 처음 한 번만 정할 수 있음 | `{ work_id, item_id }` | `{ id }` | 로그인 |
+| GET | `/api/game` | (예정) 섬마다 팀별 점수와 땅, 내 포인트 | 없음 | `{ islands: [{ region, size, name, captain, captain_is_me, can_name, teams: [{ work_id, name, points, cells }] }], teams: [{ work_id, name, people, points, cells }], me: { work_id, item_id, basic, points, first_count, character } }`. `can_name`은 내가 지금 이름을 지을 수 있는지이고, `name`과 `captain`은 없으면 `null`이다. 로그인하지 않았으면 `me`가 `null`, 팀을 고르지 않았으면 `me.work_id`가 `null` | 선택 |
+| PUT | `/api/game/player` | (예정) 팀과 캐릭터 고르기. 바꿀 때도 같음 | `{ work_id, item_id, basic }`. 구성품을 고르면 `item_id`, 기본 캐릭터면 `basic`에 이름을 보냄 | `{ id }` | 로그인 |
 | POST | `/api/game/investments` | (예정) 섬에 투자하기 | `{ region, points }` | `{ id }` | 로그인 |
-| POST | `/api/game/names` | (예정) 섬 이름 짓기 | `{ region, name }` | `{ id }` | 섬 대장 |
+| POST | `/api/game/names` | (예정) 섬 이름 짓기. 대장마다 한 번 | `{ region, name }` | `{ id }` | 섬 대장 |
 
 - 요청과 응답은 JSON이다. 실패하면 `{ message: "안내 글" }`과 상태 코드를 보낸다. 400은 잘못된 입력, 401은 로그인 필요, 403은 권한 없음, 404는 없거나 내 것이 아님, 409는 중복이거나 다른 곳에서 사용 중, 500은 서버 오류다.
 - 인증이 "선택"이면 로그인하지 않아도 볼 수 있고, 로그인하면 내 글인지(`mine`)도 알 수 있다.
@@ -420,7 +426,7 @@ create table island_names (
 
 Node.js와 Supabase 프로젝트가 필요하다.
 
-1. Supabase의 SQL Editor에서 `supabase` 폴더의 파일을 `schema.sql`, `seed.sql`, `reviews-and-photos.sql`, `keep-wish.sql`, `create-series.sql`, `edit-series.sql`, `hide-works.sql`, `add-shops.sql`, `profile-photos.sql` 순서로 한 번씩 실행한다. `seed.sql`은 연습용 예시 데이터라 건너뛰어도 된다.
+1. Supabase의 SQL Editor에서 `supabase` 폴더의 파일을 `schema.sql`, `seed.sql`, `reviews-and-photos.sql`, `keep-wish.sql`, `create-series.sql`, `edit-series.sql`, `hide-works.sql`, `add-shops.sql`, `profile-photos.sql`, `game.sql`(예정) 순서로 한 번씩 실행한다. `seed.sql`은 연습용 예시 데이터라 건너뛰어도 된다.
 2. 아래 명령을 실행한다.
 
 ```bash
