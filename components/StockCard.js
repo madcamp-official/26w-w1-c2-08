@@ -64,10 +64,10 @@ export default function StockCard({ stock, onWork, onGoodsType, onDeleted }) {
   );
 }
 
-// 시리즈 상세의 재고 한 줄. 왼쪽에 사진, 그 옆에 매장과 남은 수량이 나온다. 사진을 누르면 크게 보인다.
+// 시리즈 상세의 재고 한 칸. 왼쪽에 사진, 그 옆에 매장과 남은 수량이 나온다. 사진을 누르면 크게 보인다.
 export function StockRow({ stock, onDeleted }) {
   return (
-    <li className="flex gap-3.5 border-b border-mute px-4 py-3 last:border-0 sm:px-5">
+    <li className="flex gap-3.5 rounded-2xl bg-white p-3.5">
       {stock.photo_url ? (
         <PhotoViewer
           url={stock.photo_url}
@@ -79,16 +79,12 @@ export function StockRow({ stock, onDeleted }) {
       ) : (
         <span className="flex size-18 shrink-0 items-center justify-center rounded-xl bg-mute text-xs text-sub">사진 없음</span>
       )}
-      <div className="flex min-w-0 flex-1 flex-col justify-center gap-x-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h3 className="leading-6 font-semibold wrap-anywhere">
-            {stock.shop_name} <span className="text-sm font-normal text-sub">{stock.region}</span>
-          </h3>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
-            <span className={`rounded-md px-2 font-semibold text-white ${amountColor(stock)}`}>{stockText(stock)}</span>
-            <span className={seenColor(stock)}>{seenText(stock)}</span>
-          </p>
-        </div>
+      <div className="min-w-0 flex-1 text-sm">
+        <h3 className="text-base font-semibold wrap-anywhere">
+          {stock.shop_name} <span className="text-sm font-normal text-sub">{stock.region}</span>
+        </h3>
+        <p className={`my-1 w-fit rounded-md px-2 font-semibold text-white ${amountColor(stock)}`}>{stockText(stock)}</p>
+        <p className={seenColor(stock)}>{seenText(stock)}</p>
         <StockActions stock={stock} onDeleted={onDeleted} />
       </div>
     </li>

@@ -19,7 +19,7 @@ export default function SeriesStock({ seriesId }) {
       {!data && <p className="mt-3 text-sub">{error ?? "불러오는 중이에요."}</p>}
       {data?.stock.length === 0 && <EmptyBox className="mt-3">아직 올라온 재고가 없어요.</EmptyBox>}
       {data?.stock.length > 0 && (
-        <ul className="mt-3 overflow-hidden rounded-2xl bg-white">
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
           {data.stock.map((stock) => (
             <StockRow key={stock.id} stock={stock} onDeleted={reload} />
           ))}
