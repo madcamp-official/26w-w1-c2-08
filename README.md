@@ -56,7 +56,7 @@
 
 | 기능 | 설명 | 우선순위 |
 |---|---|---|
-| 회원가입·로그인 | 사용자는 로그인해 어느 기기에서든 자기 기록을 이어서 볼 수 있다 | 필수 |
+| 회원가입·로그인 | 사용자는 카카오나 구글 계정으로 로그인해 어느 기기에서든 자기 기록을 이어서 볼 수 있다 | 필수 |
 | 매장 재고 보기 | 사용자는 어느 매장에 몇 개가 남았는지, 언제 본 것인지 확인하고 갈지 정할 수 있다 | 필수 |
 | 재고 올리기 | 사용자는 매장에서 본 수량과 날짜, 진열대 사진을 올리고, 나중에 고치거나 지울 수 있다 | 필수 |
 | 재고 거르기 | 사용자는 내 작품, 분류(애니/만화/게임/기타), 굿즈 종류, 지역으로 거르고, 남아 있는 것이나 나에게 없는 것만 볼 수 있다 | 필수 |
@@ -226,7 +226,7 @@ flowchart TD
 
 | 페이지 | 주요 UI 요소 | 사용자 행동 | 비고 |
 |---|---|---|---|
-| 로그인·회원가입 | 로그인/회원가입 전환, 닉네임, 이메일, 비밀번호 | 가입하거나 로그인한다 | 잘못 적으면 고칠 곳을 알려준다 |
+| 로그인·회원가입 | 카카오 로그인, 구글 로그인 버튼 | 누르면 가입과 로그인이 함께 된다 | 처음이면 닉네임을 정하는 창이 뜬다 |
 | 매장 재고 | 검색창, 내 작품·종류 태그, 태그 추가 아이콘, 지역·분류 선택, 체크 2개, 정렬(최근에 확인한 순, 가까운 순), 목록/지도 전환, 재고 카드(수량, 태그, 매장, 거리, 본 날) | 조건을 고르고 카드를 눌러 재고 상세로 간다. 카드의 핀을 누르면 지도에서 그 매장을 본다 | 로그인 후 첫 화면 |
 | 매장 재고 (지도) | 내 위치, 매장 핀(이름, 재고 수), 고른 매장의 재고 카드 | 핀을 눌러 그 매장의 재고를 본다 | 검색과 거르기는 목록과 같다 |
 | 재고 상세 | 사진, 수량, 정가, 확인한 날, 올린 사람, 나에게 없는 종 수, 매장 지도와 거리, 이 매장의 다른 재고 | 매장 위치를 확인하고 매장 지도나 시리즈 상세로 간다 | 수정과 삭제는 올린 사람만 |
@@ -254,7 +254,7 @@ flowchart TD
 
 | 테이블명 | 설명 |
 |---|---|
-| profiles | 닉네임, 프로필 사진, 수집함 공개 여부. 이메일과 비밀번호는 Supabase Auth가 따로 관리한다 |
+| profiles | 닉네임, 프로필 사진, 수집함 공개 여부. 로그인 정보는 Supabase Auth가 따로 관리한다 |
 | works | 작품 이름과 분류(애니/만화/게임/기타) |
 | series | 굿즈 시리즈의 이름, 종류, 1개 가격, 도감 사진 |
 | items | 시리즈에 들어 있는 구성품의 이름, 순서, 사진 |
@@ -413,7 +413,7 @@ create table island_names (
 - 거리는 브라우저에서 계산하므로 사용자의 현재 위치를 받는 API는 없다.
 - 남은 포인트는 따로 저장하지 않고 "받은 포인트 - 투자한 포인트"로 계산한다. 투자할 때는 DB 함수 하나에서 남은 포인트를 확인하고 저장해, 동시에 눌러도 가진 것보다 많이 쓸 수 없게 한다.
 - `bought_precision`은 `day`(정확히), `month`(대략), `unknown`(기억 안 남) 중 하나다.
-- 회원가입, 로그인, 사진 파일 올리기는 이 API를 거치지 않고 브라우저에서 Supabase Auth와 Storage로 바로 보낸다. 사진은 올린 뒤 받은 위치(`photo_path`)만 API로 보낸다.
+- 로그인과 사진 파일 올리기는 이 API를 거치지 않고 브라우저에서 Supabase Auth와 Storage로 바로 보낸다. 사진은 올린 뒤 받은 위치(`photo_path`)만 API로 보낸다.
 
 ---
 
@@ -427,7 +427,8 @@ create table island_names (
 Node.js와 Supabase 프로젝트가 필요하다.
 
 1. Supabase의 SQL Editor에서 `supabase` 폴더의 파일을 `schema.sql`, `seed.sql`, `reviews-and-photos.sql`, `keep-wish.sql`, `create-series.sql`, `edit-series.sql`, `hide-works.sql`, `add-shops.sql`, `profile-photos.sql`, `game.sql`(예정) 순서로 한 번씩 실행한다. `seed.sql`은 연습용 예시 데이터라 건너뛰어도 된다.
-2. 아래 명령을 실행한다.
+2. 아래 "로그인 설정"을 한다.
+3. 아래 명령을 실행한다.
 
 ```bash
 # 환경 설정: 만든 파일에 Supabase 주소와 Publishable key, 네이버 지도 Client ID를 적는다
@@ -440,7 +441,18 @@ npm install
 npm run dev
 ```
 
-3. http://localhost:3000/stock 에 접속한다.
+4. http://localhost:3000/stock 에 접속한다.
+
+### 로그인 설정
+
+카카오와 구글의 비밀 값(Client Secret)은 Supabase 대시보드에만 넣는다. 코드와 `.env.local`에는 적지 않는다.
+
+1. 카카오디벨로퍼스에서 앱을 만들어 카카오 로그인을 켜고, 동의항목에서 닉네임을 켠다. 이메일은 받지 않는다.
+2. 구글 클라우드에서 웹 애플리케이션용 OAuth 클라이언트를 만든다.
+3. 두 곳의 Redirect URI에 `https://<Supabase 프로젝트 ID>.supabase.co/auth/v1/callback`을 등록한다.
+4. Supabase의 Authentication > Sign In / Providers에서 Kakao와 Google을 켜고 각각의 ID와 Secret을 넣는다. Kakao는 "Allow users without an email"도 켠다.
+5. Supabase의 Authentication > URL Configuration에서 Redirect URLs에 `http://localhost:3000/**`와 `https://<배포 주소>/**`를 넣는다.
+6. 두 로그인이 되는 것을 확인하고 Confirm email을 켠 뒤 Email을 끈다. 그러지 않으면 남의 이메일로 가입하거나 바꿔 적을 수 있다.
 
 ### 환경 변수
 
@@ -462,7 +474,7 @@ npm run dev
 | Backend | Next.js Route Handler |
 | Database | Supabase (PostgreSQL) |
 | Deployment | Vercel |
-| 기타 | Supabase Auth, Supabase Storage, GitHub, 네이버 클라우드 Maps(지도) |
+| 기타 | Supabase Auth(카카오·구글 로그인), Supabase Storage, GitHub, 네이버 클라우드 Maps(지도) |
 
 ---
 
