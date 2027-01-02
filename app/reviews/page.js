@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ReviewerAvatar } from "@/components/Avatar";
+import ReviewAuthor from "@/components/ReviewAuthor";
 import ReviewForm from "@/components/ReviewForm";
 import { ReviewPhoto } from "@/components/ReviewPhoto";
 import { useSession } from "@/components/Session";
 import { buttonClass, cardLinkClass, Choices, EmptyBox, Field, FilterRow, inputClass, linkCardClass, mainButtonClass, SearchInput, Tag } from "@/components/ui";
 import { AddTagButton } from "@/components/WorkPicker";
 import { useData } from "@/lib/client";
-import { normalize, shortDate } from "@/lib/format";
+import { normalize } from "@/lib/format";
 import { matchesPick } from "@/lib/search.mjs";
 
 const NO_FILTER = { text: "", work: "", goodsType: "" };
@@ -153,10 +153,9 @@ function NewReview({ seriesList, onSaved, onClose }) {
   );
 }
 
-// 후기 카드. 카드를 누르면 후기 상세로 가고, 태그를 누르면 목록을 거른다. 맨 아래에 쓴 사람이 나온다.
+// 후기 카드. 카드를 누르면 후기 상세로 가고, 태그를 누르면 목록을 거른다. 맨 아래의 쓴 사람을 누르면 그 사람의 프로필로 간다.
 function ReviewCard({ review, onWork, onGoodsType }) {
   const { series, body } = review;
-  const writtenOn = new Date(review.created_at).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
   return (
     <li className={`flex flex-col overflow-hidden rounded-2xl bg-white ${linkCardClass}`}>
       <ReviewPhoto review={review} className="h-44" pictureClassName="h-24" />
@@ -175,11 +174,7 @@ function ReviewCard({ review, onWork, onGoodsType }) {
         <p className="text-[13px] text-sub">{review.items.map((item) => item.name).join(", ")}</p>
         {body && <p className="mt-1.5 line-clamp-3 text-[15px] whitespace-pre-line wrap-anywhere">{body}</p>}
         <div className="mt-auto pt-2.5">
-          <div className="flex items-center gap-2 border-t border-track py-2">
-            <ReviewerAvatar review={review} />
-            <b className="min-w-0 flex-1 truncate font-semibold">{review.nickname}</b>
-            <span className="shrink-0 text-[13px] text-sub">{review.is_public ? shortDate(writtenOn) : "나만 보기"}</span>
-          </div>
+          <ReviewAuthor wide review={review} avatarClassName="size-7" className="border-t border-track py-2 text-[13px]" />
         </div>
       </div>
     </li>

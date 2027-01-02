@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import Avatar from "@/components/Avatar";
 import { buttonClass, EmptyBox } from "@/components/ui";
 import { useData } from "@/lib/client";
 import { boughtText } from "@/lib/format";
 import { countSeries } from "@/lib/share.mjs";
 
-// 다른 사람이 보는 수집함: 이름과 공개한 구매 후기
+// 다른 사람이 보는 프로필: 사진, 이름, 공개한 구매 후기. 수집함을 공개하지 않았으면 사진과 이름만 나온다.
 export default function SharedCollection({ id }) {
   const { data, error } = useData(`/api/collection/${id}`);
   if (!data) {
@@ -20,10 +21,17 @@ export default function SharedCollection({ id }) {
   const { nickname, reviews } = data;
   return (
     <>
-      <h1 className="wrap-anywhere">{nickname}님의 수집함</h1>
-      <p className="mt-1.5 text-sub">
-        시리즈 {countSeries(reviews)}개 · 후기 {reviews.length}개
-      </p>
+      <div className="flex items-center gap-4">
+        <Avatar path={data.photo_path} className="size-16 sm:size-20" />
+        <div className="min-w-0">
+          <h1 className="wrap-anywhere">{nickname}님의 수집함</h1>
+          {reviews && (
+            <p className="mt-1.5 text-sub">
+              시리즈 {countSeries(reviews)}개 · 후기 {reviews.length}개
+            </p>
+          )}
+        </div>
+      </div>
       {data.mine && (
         <p className="mt-4 flex flex-wrap items-center gap-3 text-[15px]">
           {data.is_public ? "다른 사람에게 이렇게 보여요." : "아직 비공개라서 나만 볼 수 있어요. 공개하면 이렇게 보여요."}
@@ -32,9 +40,10 @@ export default function SharedCollection({ id }) {
           </Link>
         </p>
       )}
-      {reviews.length === 0 && <EmptyBox className="mt-7">아직 공개한 후기가 없어요.</EmptyBox>}
+      {!reviews && <EmptyBox className="mt-7">아직 수집함을 공개하지 않았어요.</EmptyBox>}
+      {reviews?.length === 0 && <EmptyBox className="mt-7">아직 공개한 후기가 없어요.</EmptyBox>}
       <ul className="mt-7 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {reviews.map((review) => (
+        {reviews?.map((review) => (
           <SharedReview key={review.id} review={review} />
         ))}
       </ul>

@@ -1,6 +1,3 @@
-"use client";
-
-import { useSession } from "@/components/Session";
 import { profilePhotoUrl } from "@/lib/photo";
 
 // 동그란 프로필 사진. 사진이 없으면 기본 그림이 나온다. 이름이 항상 옆에 있어서 화면 읽기에는 넣지 않는다.
@@ -18,10 +15,4 @@ export default function Avatar({ path, className = "size-7" }) {
       )}
     </span>
   );
-}
-
-// 후기를 쓴 사람의 프로필 사진. 내 후기면 방금 바꾼 사진이 바로 보이게 내 정보에서 읽는다.
-export function ReviewerAvatar({ review, className }) {
-  const { user } = useSession();
-  return <Avatar path={review.mine && user ? user.photo_path : review.profile_photo} className={className} />;
 }

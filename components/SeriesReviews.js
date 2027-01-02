@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ReviewerAvatar } from "@/components/Avatar";
 import ItemPicture from "@/components/ItemPicture";
 import PhotoViewer from "@/components/PhotoViewer";
+import ReviewAuthor from "@/components/ReviewAuthor";
 import ReviewForm from "@/components/ReviewForm";
 import { useSession } from "@/components/Session";
 import { EditDelete, EmptyBox, mainButtonClass } from "@/components/ui";
 import { request, useData } from "@/lib/client";
-import { boughtText, shortDate } from "@/lib/format";
+import { boughtText } from "@/lib/format";
 
 // 시리즈 상세의 구매 후기: 목록, 쓰기, 수정, 삭제
 // onSaved: 후기를 저장하면 산 구성품이 보유로 바뀌므로, 바깥 화면이 다시 읽을 수 있게 알린다.
@@ -67,29 +67,6 @@ export default function SeriesReviews({ series, onSaved }) {
         ))}
       </ul>
     </section>
-  );
-}
-
-// 쓴 사람의 프로필 사진과 이름, 쓴 날, 내 후기면 공개 여부. 수집함을 공개한 사람이면 이름을 눌러 수집함으로 간다.
-export function ReviewAuthor({ review, className = "", avatarClassName = "size-6" }) {
-  const writtenOn = new Date(review.created_at).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
-  return (
-    <p className={`flex flex-wrap items-center gap-x-2 text-sub ${className}`}>
-      <ReviewerAvatar review={review} className={avatarClassName} />
-      {review.collection_id ? (
-        <Link href={`/collection/${review.collection_id}`} className="relative z-10 font-semibold text-ink underline underline-offset-4">
-          {review.nickname}
-        </Link>
-      ) : (
-        <b className="font-semibold text-ink">{review.nickname}</b>
-      )}
-      <span>{shortDate(writtenOn)}</span>
-      {review.mine && (
-        <span className="rounded-md border border-edge px-1.5 text-xs leading-[18px] font-medium text-ink">
-          {review.is_public ? "공개" : "나만 보기"}
-        </span>
-      )}
-    </p>
   );
 }
 
