@@ -10,6 +10,7 @@ import { getBrowserSupabase } from "@/lib/supabase-browser";
 const MENU = [
   ["/stock", "매장 재고"],
   ["/", "도감"],
+  ["/collection", "내 수집함"]
 ];
 
 export default function Header() {
