@@ -1,4 +1,5 @@
 import { check, readBody, readId, route } from "@/lib/route";
+import { readSpot, saveSpot } from "@/lib/shops";
 import { latestOnly, listStock, readStock } from "@/lib/stock";
 
 // GET /api/stock : 매장 재고. 같은 매장의 같은 시리즈는 가장 최근 것만
@@ -14,8 +15,10 @@ export const GET = route(
   { login: false }
 );
 
-// POST /api/stock : 재고 올리기
+// POST /api/stock : 재고 올리기. 매장 위치(spot)를 찍었으면 함께 저장한다.
 export const POST = route(async ({ db, userId, request }) => {
-  const stock = readStock(await readBody(request), userId);
+  const body = await readBody(request);
+  const stock = readStock(body, userId);
+  await saveSpot(db, userId, stock, readSpot(body.spot));
   return check(await db.from("stock_reports").insert(stock).select("id").single());
 });

@@ -106,10 +106,10 @@ export function SearchInput(props) {
 }
 
 // 눌러서 고르는 버튼. options는 [값, 이름] 목록이고, selected는 그 값이 골라졌는지 알려 주는 함수다.
-// round면 둥근 버튼이다(종류, 구성품). small이면 거르기 상자에 쓰는 작고 가벼운 버튼이다. fill이면 버튼들이 칸 너비를 똑같이 나눠 가진다. children은 버튼 옆에 이어서 놓을 입력칸이다.
-export function Choices({ options, selected, onPick, round = false, small = false, fill = false, children }) {
+// round면 둥근 버튼이다(종류, 구성품). small이면 거르기 상자에 쓰는 작고 가벼운 버튼이다. fill이면 버튼들이 칸 너비를 똑같이 나눠 가진다. label은 묶음의 이름이고, children은 버튼 옆에 이어서 놓을 입력칸이다.
+export function Choices({ options, selected, onPick, round = false, small = false, fill = false, label, children }) {
   return (
-    <div className={`flex flex-wrap ${small ? "gap-1.5" : "gap-2"}`}>
+    <div role={label && "group"} aria-label={label} className={`flex flex-wrap ${small ? "gap-1.5" : "gap-2"}`}>
       {options.map(([value, name]) => (
         <button
           key={value}
@@ -165,6 +165,16 @@ export function PhotoInput({ label, photo, savedUrl, onPick, hint }) {
         <input type="file" accept="image/*" aria-label={label} onChange={pick} className="absolute inset-0 size-full cursor-pointer opacity-0" />
       </span>
     </Field>
+  );
+}
+
+// 매장 위치를 나타내는 핀
+export function PinIcon({ className = "size-4" }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={`shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round">
+      <path d="M12 21.5s7-6.6 7-11.8a7 7 0 0 0-14 0c0 5.2 7 11.8 7 11.8z" />
+      <circle cx="12" cy="9.7" r="2.4" />
+    </svg>
   );
 }
 

@@ -167,6 +167,7 @@ flowchart TD
 | items | 시리즈에 들어 있는 구성품의 이름, 순서, 사진 |
 | user_items | 사용자가 구성품에 한 보유·위시 표시 |
 | favorite_works | 사용자가 내 작품에 직접 추가한 작품 |
+| shops | 사용자가 지도에서 찍은 매장 위치. 재고와는 지역과 매장 이름으로 이어짐 |
 | stock_reports | 매장 재고 정보(지역, 매장, 수량, 본 날, 사진) |
 | reviews | 구매 후기(글, 사진, 산 곳, 산 날짜, 공개 여부) |
 | review_items | 후기에서 고른 구성품 |
@@ -239,11 +240,12 @@ create table user_items (
 | GET | `/api/works` | 도감에 있는 작품 목록 | 없음 | `{ works: [{ id, name, types }] }` | 선택 |
 | PUT | `/api/series/:id/photo` | 도감 사진 올리기·바꾸기 | `{ photo_path }` | `{ id }` | 등록한 사람 |
 | PUT | `/api/items/:id/status` | 구성품의 보유와 위시 표시. 둘 다 `false`면 표시를 지운다 | `{ owned, wished }` | `{ id }` | 로그인 |
-| GET | `/api/stock` | 매장 재고 목록. 같은 매장의 같은 시리즈는 최근 것만 | `?series=번호` 그 시리즈만, `?mine=1` 내가 올린 것 전부 | `{ stock: [{ id, series_id, region, shop_name, quantity, level, photo_path, photo_url, seen_on, created_at, series, mine }] }` | 선택 |
-| POST | `/api/stock` | 재고 올리기 | `{ series_id, region, shop_name, quantity, level, seen_on, photo_path }` | `{ id }` | 로그인 |
+| GET | `/api/stock` | 매장 재고 목록. 같은 매장의 같은 시리즈는 최근 것만 | `?series=번호` 그 시리즈만, `?mine=1` 내가 올린 것 전부 | `{ stock: [{ id, series_id, region, shop_name, quantity, level, photo_path, photo_url, seen_on, created_at, series, mine, spot }] }`. `spot`은 매장 위치 `{ id, lat, lng }`이고 아직 안 찍었으면 `null` | 선택 |
+| POST | `/api/stock` | 재고 올리기 | `{ series_id, region, shop_name, quantity, level, seen_on, photo_path, spot }`. `spot`은 지도에서 찍은 매장 위치 `{ lat, lng }`이고 없어도 됨 | `{ id }` | 로그인 |
 | GET | `/api/stock/:id` | 내가 올린 재고 하나 | 없음 | `{ stock }` | 올린 사람 |
 | PUT | `/api/stock/:id` | 재고 수정 | 재고 올리기와 같음 | `{ id }` | 올린 사람 |
 | DELETE | `/api/stock/:id` | 재고와 사진 삭제 | 없음 | `{ id }` | 올린 사람 |
+| GET | `/api/shops` | 재고가 올라온 매장과 위치가 저장된 매장 | 없음 | `{ shops: [{ id, region, name, lat, lng, mine }] }`. 위치를 아직 안 찍은 매장은 `lat`과 `lng`가 `null` | 선택 |
 | GET | `/api/reviews` | 구매 후기 목록. 공개 후기와 내 후기만 | `?series=번호` 또는 `?mine=1` 중 하나 필요 | `{ reviews: [{ id, series_id, body, photo_path, photo_url, region, shop_name, bought_precision, bought_on, is_public, created_at, nickname, series, items, mine }] }` | 선택 |
 | POST | `/api/reviews` | 후기 쓰기. 산 구성품을 보유로 표시하고, 재고도 함께 올릴 수 있음 | `{ series_id, item_ids, body, photo_path, region, shop_name, bought_precision, bought_on, is_public, stock_quantity, stock_level }` | `{ id }` | 로그인 |
 | PUT | `/api/reviews/:id` | 후기 수정 | 후기 쓰기와 같음. 재고는 함께 올릴 수 없음 | `{ id }` | 쓴 사람 |
@@ -267,7 +269,7 @@ create table user_items (
 
 Node.js와 Supabase 프로젝트가 필요하다.
 
-1. Supabase의 SQL Editor에서 `supabase` 폴더의 파일을 `schema.sql`, `seed.sql`, `reviews-and-photos.sql`, `keep-wish.sql`, `create-series.sql`, `hide-works.sql` 순서로 한 번씩 실행한다. `seed.sql`은 연습용 예시 데이터라 건너뛰어도 된다.
+1. Supabase의 SQL Editor에서 `supabase` 폴더의 파일을 `schema.sql`, `seed.sql`, `reviews-and-photos.sql`, `keep-wish.sql`, `create-series.sql`, `hide-works.sql`, `add-shops.sql` 순서로 한 번씩 실행한다. `seed.sql`은 연습용 예시 데이터라 건너뛰어도 된다.
 2. 아래 명령을 실행한다.
 
 ```bash
