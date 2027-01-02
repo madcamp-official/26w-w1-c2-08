@@ -64,6 +64,8 @@
 | 시리즈 등록 | 사용자는 도감에 없는 시리즈의 사진, 구성품, 1개 가격을 직접 추가해, 다른 사용자도 무엇이 있고 얼마인지 알 수 있게 한다 | 필수 |
 | 보유 표시·완성률 | 사용자는 가진 구성품을 표시하고, 몇 % 모았는지와 무엇이 없는지 확인할 수 있다 | 필수 |
 | 구매 후기 | 사용자는 산 굿즈의 사진, 후기, 산 곳과 날짜를 남겨 공개하거나 나만 볼 수 있고, 나중에 고치거나 지울 수 있다 | 필수 |
+| 프로필 사진 | 사용자는 프로필 사진을 올리고 바꿀 수 있고, 후기에 이름과 함께 보인다 | 선택 |
+| 구매 후기 모아 보기 | 사용자는 모든 시리즈의 공개 후기를 한 화면에서 보고, 검색하거나 작품과 종류로 거르고, 그 자리에서 후기를 쓸 수 있다 | 선택 |
 | 위시 | 사용자는 갖고 싶은 구성품을 하트로 표시해 두고 나중에 다시 볼 수 있다 | 필수 |
 | 내 수집함 | 사용자는 모으는 시리즈, 위시, 내가 쓴 후기, 내가 올린 재고를 한곳에서 볼 수 있다 | 필수 |
 | 재고 상세 | 사용자는 재고를 눌러 정가, 수량, 확인한 날과 매장 위치, 그 매장의 다른 재고를 한 화면에서 볼 수 있다 | 선택 |
@@ -132,13 +134,16 @@
 - 후기를 지우거나 고치면서 구성품을 빼도 보유 표시는 남는다. 보유 표시는 시리즈 상세에서 취소한다.
 - 산 날짜는 정확히, 대략(연도와 달), 기억 안 남 중에서 고른다.
 - 후기는 공개로 시작하며, 쓴 사람이 "나만 보기"로 바꿀 수 있다. 나만 보는 후기와 그 사진은 다른 사람이 주소로 접근해도 볼 수 없다.
+- 구매 후기 화면에는 모든 시리즈의 공개 후기가 최근에 쓴 순으로 나온다. "나만 보기" 후기는 쓴 사람에게만 보인다.
+- 프로필 사진은 동그랗게 보이고 누구나 볼 수 있다. 올리지 않으면 기본 그림이 나온다.
+- 후기 사진이 없으면 산 구성품의 도감 사진이나 기본 캐릭터를 보여주고, 도감 사진이라고 적는다.
 - 후기에서 재고를 함께 올리는 것은 공개 후기이고, 산 곳을 적었으며, 산 지 일주일 이내일 때만 할 수 있다.
 
 **수집함 공개**
 - 수집함은 비공개로 시작하며 본인만 공개 여부를 바꿀 수 있다.
-- 공개하면 다른 사용자가 후기의 작성자 이름을 눌러 들어올 수 있다.
+- 다른 사용자가 후기를 쓴 사람의 프로필 사진이나 이름을 누르면 들어올 수 있다. 공개하지 않은 사람이면 프로필 사진과 이름만 보인다.
 - 다른 사람에게는 공개한 구매 후기만 보인다. 완성률, 위시, "나만 보기" 후기는 보이지 않는다.
-- 비공개 수집함은 다른 사람이 주소로 접근해도 볼 수 없다. 비공개여도 공개한 후기는 시리즈 상세에 계속 보인다.
+- 비공개 수집함의 후기 목록은 다른 사람이 주소로 접근해도 볼 수 없다. 비공개여도 공개한 후기는 시리즈 상세와 구매 후기 화면에 계속 보인다.
 
 **땅따먹기: 팀과 포인트 (예정)**
 - 구경은 누구나 할 수 있고, 투자는 로그인하고 팀을 골라야 할 수 있다.
@@ -198,6 +203,11 @@ flowchart TD
   D --> F
   E --> F
   F --> G["구매 후기 쓰기"]
+  R["구매 후기"] --> G
+  R --> P["구매 후기 상세"]
+  P --> F
+  R --> J
+  P --> J
   F --> H["시리즈 수정"]
   F --> C
   F --> L
@@ -208,7 +218,8 @@ flowchart TD
   M --> C
   B <--> M
   B <--> D
-  D <--> I
+  D <--> R
+  R <--> I
 ```
 
 ### 페이지별 화면 설계
@@ -224,9 +235,12 @@ flowchart TD
 | 시리즈 등록 | 작품 이름 찾기, 분류, 굿즈 이름·종류, 1개 가격, 구성품, 구성품 미리보기와 사진, 도감 사진 | 작품을 고르고 구성품을 쉼표로 적는다 | 이미 있는 시리즈면 그 시리즈로 안내한다 |
 | 시리즈 수정 | 등록 화면과 같은 입력칸, 구성품 목록, 삭제 버튼 | 틀린 정보를 고친다 | 등록한 사람만, 선택 기능 |
 | 시리즈 상세 | 도감 사진, 분류, 가격, 완성률, 구성품 목록(보유, 하트), 매장 재고 목록(가까운 순, 거리), 구매 후기 | 구성품을 눌러 보유를 표시하고 후기를 읽는다 | 완성률은 본인에게만 보인다 |
-| 구매 후기 쓰기 | 구성품 선택, 사진, 후기, 지역·산 곳, 산 날짜, 공개 설정 | 후기를 써서 올린다 | 시리즈 상세 안에서 열린다 |
+| 구매 후기 | 검색창, 작품·종류 태그, 후기 카드(사진, 태그, 산 구성품, 후기, 쓴 사람의 프로필 사진과 이름), 후기 쓰기 버튼 | 다른 팬의 후기를 구경하고 카드를 눌러 후기 상세로 간다 | 로그인하지 않아도 볼 수 있다 |
+| 구매 후기 상세 | 사진, 태그, 산 구성품, 후기 전체, 산 곳과 날짜, 쓴 사람의 프로필 사진과 이름 | 후기를 읽고 시리즈 상세로 간다 | 수정과 삭제는 쓴 사람만 |
+| 프로필 사진 창 | 내 프로필 사진, 사진 바꾸기, 기본 그림으로 | 사진을 고르면 바로 바뀐다 | 화면 위의 내 이름을 누르면 열린다 |
+| 구매 후기 쓰기 | 시리즈 선택(구매 후기 화면에서 쓸 때), 구성품 선택, 사진, 후기, 지역·산 곳, 산 날짜, 공개 설정 | 후기를 써서 올린다 | 시리즈 상세와 구매 후기 화면 안에서 열린다 |
 | 내 수집함 | 공개 설정, 모으는 시리즈, 위시, 내가 쓴 후기, 내가 올린 재고 | 기록을 다시 보고 고치거나 지운다 | 본인만 볼 수 있다 |
-| 다른 사람 수집함 | 이름, 공개한 구매 후기 목록 | 다른 팬의 후기를 모아 보고 시리즈 상세로 간다 | 공개한 사람만, 선택 기능 |
+| 다른 사람 수집함 | 프로필 사진, 이름, 공개한 구매 후기 목록 | 다른 팬의 후기를 모아 보고 시리즈 상세로 간다 | 공개하지 않은 사람은 프로필 사진과 이름만, 선택 기능 |
 | 땅따먹기 (예정) | 내 캐릭터와 남은 포인트, 대장 표시, 섬 지도(팀 색 칸, 깃발, 섬 이름, 대장), 고른 섬의 팀별 땅과 점수, 투자 버튼, 포인트 받는 방법, 팀 순위 | 섬을 골라 포인트를 투자한다 | 대장이 되면 섬 이름 짓기 팝업이 뜬다 |
 | 팀과 캐릭터 고르기 (예정) | 작품 찾기, 팀 목록(사람 수, 차지한 땅), 기본 캐릭터 4개와 후기를 쓴 구성품, 미리보기 | 팀과 캐릭터를 고르고 시작한다 | 나중에 바꿀 때도 같은 화면. 팀을 옮기기 전에 점수가 남는다고 알려준다 |
 
@@ -240,7 +254,7 @@ flowchart TD
 
 | 테이블명 | 설명 |
 |---|---|
-| profiles | 닉네임과 수집함 공개 여부. 이메일과 비밀번호는 Supabase Auth가 따로 관리한다 |
+| profiles | 닉네임, 프로필 사진, 수집함 공개 여부. 이메일과 비밀번호는 Supabase Auth가 따로 관리한다 |
 | works | 작품 이름과 분류(애니/만화/게임/기타) |
 | series | 굿즈 시리즈의 이름, 종류, 1개 가격, 도감 사진 |
 | items | 시리즈에 들어 있는 구성품의 이름, 순서, 사진 |
@@ -364,9 +378,9 @@ create table island_names (
 
 | Method | Endpoint | 설명 | 요청 | 응답 | 인증 |
 |---|---|---|---|---|---|
-| GET | `/api/me` | 로그인한 사람의 정보 | 없음 | `{ user: { id, nickname, collection_public, works, auto_work_ids, owned_item_ids, wish_item_ids, series_ids } }`. `auto_work_ids`는 내 작품에 저절로 들어간 작품, 로그인하지 않았으면 `{ user: null }` | 선택 |
-| PUT | `/api/me` | 수집함 공개 여부 바꾸기 | `{ collection_public }` | `{ id }` | 로그인 |
-| GET | `/api/collection/:id` | 공개한 수집함. 이름과 공개 후기만 | 없음 | `{ nickname, is_public, mine, reviews }` | 선택 |
+| GET | `/api/me` | 로그인한 사람의 정보 | 없음 | `{ user: { id, nickname, photo_path, collection_public, works, auto_work_ids, owned_item_ids, wish_item_ids, series_ids } }`. `auto_work_ids`는 내 작품에 저절로 들어간 작품, 로그인하지 않았으면 `{ user: null }` | 선택 |
+| PUT | `/api/me` | 수집함 공개 여부나 프로필 사진 바꾸기 | `{ collection_public }` 또는 `{ photo_path }`. `photo_path`가 `null`이면 기본 그림 | `{ id }` | 로그인 |
+| GET | `/api/collection/:id` | 프로필과 공개한 수집함. 이름, 프로필 사진, 공개 후기만 | 없음 | `{ nickname, photo_path, is_public, mine, reviews }`. 공개하지 않았으면 `reviews`가 `null` | 선택 |
 | GET | `/api/series` | 도감의 시리즈 목록 | 없음 | `{ series: [{ id, name, goods_type, price, currency, photo_path, works, items }] }` | 없음 |
 | POST | `/api/series` | 시리즈 등록. 작품이 없으면 함께 만듦 | `{ work_name, types, name, goods_type, price, currency, photo_path, items: [{ name, photo_path }] }` | `{ id }` | 로그인 |
 | GET | `/api/works` | 도감에 있는 작품 목록 | 없음 | `{ works: [{ id, name, types }] }` | 선택 |
@@ -382,7 +396,8 @@ create table island_names (
 | PUT | `/api/stock/:id` | 재고 수정 | 재고 올리기와 같음 | `{ id }` | 올린 사람 |
 | DELETE | `/api/stock/:id` | 재고와 사진 삭제 | 없음 | `{ id }` | 올린 사람 |
 | GET | `/api/shops` | 재고가 올라온 매장과 위치가 저장된 매장 | 없음 | `{ shops: [{ id, region, name, lat, lng, mine }] }`. 위치를 아직 안 찍은 매장은 `lat`과 `lng`가 `null` | 선택 |
-| GET | `/api/reviews` | 구매 후기 목록. 공개 후기와 내 후기만 | `?series=번호` 또는 `?mine=1` 중 하나 필요 | `{ reviews: [{ id, series_id, body, photo_path, photo_url, region, shop_name, bought_precision, bought_on, is_public, created_at, nickname, collection_id, series, items, mine }] }`. `collection_id`는 수집함을 공개한 사람의 번호이고, 공개하지 않았으면 `null` | 선택 |
+| GET | `/api/reviews` | 구매 후기 목록. 공개 후기와 내 후기만 | 없으면 모든 시리즈, `?series=번호` 그 시리즈만, `?mine=1` 내가 쓴 것 전부 | `{ reviews: [{ id, user_id, series_id, body, photo_path, photo_url, region, shop_name, bought_precision, bought_on, is_public, created_at, nickname, profile_photo, series, items, mine }] }`. `user_id`는 쓴 사람의 프로필(`/collection/번호`)로 가는 데 쓴다 | 선택 |
+| GET | `/api/reviews/:id` | 구매 후기 하나. 다른 사람의 "나만 보기" 후기는 404 | 없음 | `{ review }` | 선택 |
 | POST | `/api/reviews` | 후기 쓰기. 산 구성품을 보유로 표시하고, 재고도 함께 올릴 수 있음 | `{ series_id, item_ids, body, photo_path, region, shop_name, bought_precision, bought_on, is_public, stock_quantity, stock_level }` | `{ id }` | 로그인 |
 | PUT | `/api/reviews/:id` | 후기 수정 | 후기 쓰기와 같음. 재고는 함께 올릴 수 없음 | `{ id }` | 쓴 사람 |
 | DELETE | `/api/reviews/:id` | 후기와 사진 삭제. 보유 표시는 남음 | 없음 | `{ id }` | 쓴 사람 |
@@ -411,7 +426,7 @@ create table island_names (
 
 Node.js와 Supabase 프로젝트가 필요하다.
 
-1. Supabase의 SQL Editor에서 `supabase` 폴더의 파일을 `schema.sql`, `seed.sql`, `reviews-and-photos.sql`, `keep-wish.sql`, `create-series.sql`, `edit-series.sql`, `hide-works.sql`, `add-shops.sql`, `game.sql`(예정) 순서로 한 번씩 실행한다. `seed.sql`은 연습용 예시 데이터라 건너뛰어도 된다.
+1. Supabase의 SQL Editor에서 `supabase` 폴더의 파일을 `schema.sql`, `seed.sql`, `reviews-and-photos.sql`, `keep-wish.sql`, `create-series.sql`, `edit-series.sql`, `hide-works.sql`, `add-shops.sql`, `profile-photos.sql`, `game.sql`(예정) 순서로 한 번씩 실행한다. `seed.sql`은 연습용 예시 데이터라 건너뛰어도 된다.
 2. 아래 명령을 실행한다.
 
 ```bash

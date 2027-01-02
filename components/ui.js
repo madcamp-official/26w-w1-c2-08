@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef } from "react";
 
 // 여러 화면에서 함께 쓰는 버튼과 입력칸. 색 이름은 app/globals.css에 있다.
@@ -130,6 +131,16 @@ export function Choices({ options, selected, onPick, round = false, small = fals
   );
 }
 
+// 거르기 한 줄. 왼쪽에 이름, 오른쪽에 고를 것이 나온다.
+export function FilterRow({ label, children }) {
+  return (
+    <div role="group" aria-label={label} className="gap-2 sm:flex">
+      <span className="mb-1 block text-sm text-sub sm:mb-0 sm:w-14 sm:shrink-0 sm:leading-8">{label}</span>
+      {children}
+    </div>
+  );
+}
+
 // 남은 개수 칸. 숫자만 남긴다.
 export function CountInput({ value, onChange }) {
   return (
@@ -165,6 +176,18 @@ export function PhotoInput({ label, photo, savedUrl, onPick, hint }) {
         <input type="file" accept="image/*" aria-label={label} onChange={pick} className="absolute inset-0 size-full cursor-pointer opacity-0" />
       </span>
     </Field>
+  );
+}
+
+// 상세 화면 위쪽의 목록으로 돌아가는 링크
+export function BackLink({ href, children }) {
+  return (
+    <Link href={href} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[15px] font-medium hover:bg-white active:scale-95">
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M15 5l-7 7l7 7" />
+      </svg>
+      {children}
+    </Link>
   );
 }
 
