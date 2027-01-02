@@ -130,6 +130,16 @@ export function Choices({ options, selected, onPick, round = false, small = fals
   );
 }
 
+// 거르기 한 줄. 왼쪽에 이름, 오른쪽에 고를 것이 나온다.
+export function FilterRow({ label, children }) {
+  return (
+    <div role="group" aria-label={label} className="gap-2 sm:flex">
+      <span className="mb-1 block text-sm text-sub sm:mb-0 sm:w-14 sm:shrink-0 sm:leading-8">{label}</span>
+      {children}
+    </div>
+  );
+}
+
 // 남은 개수 칸. 숫자만 남긴다.
 export function CountInput({ value, onChange }) {
   return (

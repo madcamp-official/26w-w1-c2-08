@@ -69,11 +69,32 @@ export default function SeriesReviews({ series, onSaved }) {
   );
 }
 
+// 쓴 사람, 쓴 날, 내 후기면 공개 여부. 수집함을 공개한 사람이면 이름을 눌러 수집함으로 간다.
+export function ReviewAuthor({ review, className = "" }) {
+  const writtenOn = new Date(review.created_at).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+  return (
+    <p className={`flex flex-wrap items-center gap-x-2 text-sub ${className}`}>
+      {review.collection_id ? (
+        <Link href={`/collection/${review.collection_id}`} className="relative z-10 font-semibold text-ink underline underline-offset-4">
+          {review.nickname}
+        </Link>
+      ) : (
+        <b className="font-semibold text-ink">{review.nickname}</b>
+      )}
+      <span>{shortDate(writtenOn)}</span>
+      {review.mine && (
+        <span className="rounded-md border border-edge px-1.5 text-xs leading-[18px] font-medium text-ink">
+          {review.is_public ? "공개" : "나만 보기"}
+        </span>
+      )}
+    </p>
+  );
+}
+
 function ReviewCard({ review, series, onEdit, onDelete }) {
   const place = review.shop_name && [review.region, review.shop_name].filter(Boolean).join(" ");
   const names = review.items.map((item) => item.name);
   const details = [boughtText(review), place].filter(Boolean).join(" · ");
-  const writtenOn = new Date(review.created_at).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
   // 후기 사진이 없으면 산 구성품 가운데 첫 번째 그림을 보여준다.
   const index = series.items.findIndex((item) => item.id === review.items[0]?.id);
   const item = series.items[index];
@@ -101,21 +122,7 @@ function ReviewCard({ review, series, onEdit, onDelete }) {
         </div>
       )}
       <div className="min-w-0 flex-1 py-0.5 text-sm">
-        <p className={`flex flex-wrap items-center gap-x-2 text-sub ${review.mine ? "pr-24" : ""}`}>
-          {review.collection_id ? (
-            <Link href={`/collection/${review.collection_id}`} className="font-semibold text-ink underline underline-offset-4">
-              {review.nickname}
-            </Link>
-          ) : (
-            <b className="font-semibold text-ink">{review.nickname}</b>
-          )}
-          <span>{shortDate(writtenOn)}</span>
-          {review.mine && (
-            <span className="rounded-md border border-edge px-1.5 text-xs leading-[18px] font-medium text-ink">
-              {review.is_public ? "공개" : "나만 보기"}
-            </span>
-          )}
-        </p>
+        <ReviewAuthor review={review} className={review.mine ? "pr-24" : ""} />
         {review.body && <p className="mt-0.5 pr-2 text-base whitespace-pre-line wrap-anywhere">{review.body}</p>}
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
           <ul aria-label="산 것" className="flex flex-wrap gap-1">

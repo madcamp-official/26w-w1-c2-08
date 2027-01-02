@@ -5,7 +5,7 @@ import { Suspense, useCallback, useMemo, useState } from "react";
 import NaverMap, { mapEnabled } from "@/components/NaverMap";
 import { useSession } from "@/components/Session";
 import StockCard from "@/components/StockCard";
-import { buttonClass, Choices, EmptyBox, SearchInput, smallInputClass } from "@/components/ui";
+import { buttonClass, Choices, EmptyBox, FilterRow, SearchInput, smallInputClass } from "@/components/ui";
 import WorkPicker, { AddTagButton } from "@/components/WorkPicker";
 import { useData } from "@/lib/client";
 import { distanceText, nearestFirst, withDistance } from "@/lib/distance.mjs";
@@ -231,16 +231,6 @@ function StockMap({ stock, shopId, startAtShop, onSelect, renderCard }) {
           <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-1">{stock.filter((s) => s.spot?.id === shop.id).map(renderCard)}</ul>
         </section>
       )}
-    </div>
-  );
-}
-
-// 거르기 한 줄. 왼쪽에 이름, 오른쪽에 고를 것이 나온다.
-function FilterRow({ label, children }) {
-  return (
-    <div role="group" aria-label={label} className="gap-2 sm:flex">
-      <span className="mb-1 block text-sm text-sub sm:mb-0 sm:w-14 sm:shrink-0 sm:leading-8">{label}</span>
-      {children}
     </div>
   );
 }

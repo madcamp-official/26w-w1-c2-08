@@ -23,7 +23,7 @@ function firstValues(old) {
   };
 }
 
-// 구매 후기 쓰기와 수정. 시리즈 상세 안에서 열린다.
+// 구매 후기 쓰기와 수정. 시리즈 상세와 구매 후기 화면 안에서 열린다.
 export default function ReviewForm({ series, old, onSaved, onClose }) {
   const [values, setValues] = useState(() => firstValues(old));
   const [photo, setPhoto] = useState(null);

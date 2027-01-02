@@ -23,6 +23,30 @@ export default function PhotoViewer({ url, alt, className, imageClassName, iconC
   );
 }
 
+// 칸에 맞춰 잘리지 않게 통째로 보여주는 사진. 남는 자리는 같은 사진을 흐리게 깔아 채운다. 바깥 칸에 relative와 overflow-hidden을 준다.
+// 오른쪽 아래의 확장 아이콘을 누르면 크게 보인다. old면 오래된 정보라는 뜻으로 흐린 회색이 된다.
+export function WholePhoto({ url, alt, old = false }) {
+  const [open, setOpen] = useState(false);
+  const faded = old ? "opacity-50 grayscale" : "";
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- 올릴 때 이미 줄인 사진이다. */}
+      <img src={url} alt="" loading="lazy" className={`absolute inset-0 size-full scale-110 object-cover blur-xl ${faded || "opacity-60"}`} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={url} alt={alt} loading="lazy" className={`absolute inset-0 size-full object-contain ${faded}`} />
+      <button
+        type="button"
+        aria-label={`${alt} 크게 보기`}
+        onClick={() => setOpen(true)}
+        className="group/expand absolute right-0 bottom-0 z-10 flex size-12 cursor-zoom-in items-center justify-center"
+      >
+        <ExpandIcon className="size-8" />
+      </button>
+      {open && <FullPhoto url={url} alt={alt} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
 // 크게 볼 수 있다는 표시. 왼쪽 위와 오른쪽 아래로 벌어지는 화살표이고, className으로 크기를 정한다.
 // group/expand를 준 버튼 안에 넣으면, 마우스를 댈 때 검정 테두리가 생기고 누르는 동안 작아진다.
 export function ExpandIcon({ className }) {

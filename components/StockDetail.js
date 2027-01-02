@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import ItemPicture from "@/components/ItemPicture";
 import NaverMap, { mapEnabled } from "@/components/NaverMap";
-import { ExpandIcon, FullPhoto } from "@/components/PhotoViewer";
+import { WholePhoto } from "@/components/PhotoViewer";
 import { useSession } from "@/components/Session";
 import { StockActions } from "@/components/StockCard";
 import { amountColor, seenColor } from "@/components/StockPhoto";
@@ -78,34 +78,17 @@ export default function StockDetail({ id }) {
 }
 
 // 진열대 사진과 남은 수량. 사진이 없으면 도감 사진을, 그것도 없으면 구성품을 보여준다.
-// 사진은 잘리지 않게 통째로 보여주고, 남는 자리는 같은 사진을 흐리게 깔아 채운다.
-// 오른쪽 아래의 확장 아이콘을 누르면 사진이 크게 보인다.
 function Photo({ stock }) {
-  const [viewing, setViewing] = useState(false);
   const { series } = stock;
   const url = stock.photo_url ?? (series.photo_path && seriesPhotoUrl(series.photo_path));
   const alt = stock.photo_url ? `${stock.shop_name} 진열대 사진` : `${series.name} 도감 사진`;
-  const faded = stock.photo_url && isOld(stock) ? "opacity-50 grayscale" : "";
   const items = [...series.items].sort((a, b) => a.sort_order - b.sort_order).slice(0, 3);
   // 도감에서 가져온 사진을 매장에서 찍은 사진으로 오해하지 않게 적어 둔다.
   const fromBook = !stock.photo_url && (url || items.some((item) => item.photo_path));
   return (
     <div className="relative flex h-56 items-center justify-center gap-5 overflow-hidden bg-photo sm:h-65 sm:gap-8">
       {url ? (
-        <>
-          {/* eslint-disable-next-line @next/next/no-img-element -- 올릴 때 이미 줄인 사진이다. */}
-          <img src={url} alt="" className={`absolute inset-0 size-full scale-110 object-cover blur-xl ${faded || "opacity-60"}`} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={url} alt={alt} className={`absolute inset-0 size-full object-contain ${faded}`} />
-          <button
-            type="button"
-            aria-label={`${alt} 크게 보기`}
-            onClick={() => setViewing(true)}
-            className="group/expand absolute right-1 bottom-1 flex size-12 cursor-zoom-in items-center justify-center"
-          >
-            <ExpandIcon className="size-8" />
-          </button>
-        </>
+        <WholePhoto url={url} alt={alt} old={Boolean(stock.photo_url) && isOld(stock)} />
       ) : (
         items.map((item, i) => (
           <ItemPicture key={item.id} name={item.name} index={i} goodsType={series.goods_type} photoPath={item.photo_path} className={item.photo_path ? "h-36 w-auto max-w-[28%] sm:h-44" : "size-20 shrink-0 sm:size-24"} />
@@ -113,7 +96,6 @@ function Photo({ stock }) {
       )}
       {fromBook && <p className="absolute top-3 left-3 rounded-md bg-white/90 px-2 text-sm leading-6 font-medium">도감 사진</p>}
       <p className={`absolute bottom-4 left-4 rounded-lg px-3.5 py-1 font-title text-3xl leading-10 text-white ${amountColor(stock)}`}>{stockText(stock)}</p>
-      {viewing && <FullPhoto url={url} alt={alt} onClose={() => setViewing(false)} />}
     </div>
   );
 }
