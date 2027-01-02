@@ -4,16 +4,20 @@ import { useState } from "react";
 import { useSession } from "@/components/Session";
 import StockCard from "@/components/StockCard";
 import { buttonClass, Choices, EmptyBox, inputClass, SearchInput } from "@/components/ui";
+import WorkPicker, { AddTagButton } from "@/components/WorkPicker";
 import { useData } from "@/lib/client";
 import { isSoldOut, normalize, REGIONS, WORK_TYPES } from "@/lib/format";
 
 const NO_FILTER = { text: "", work: "", goodsType: "", region: "", workType: "", onlyLeft: false, onlyMissing: false };
+const GOODS_TYPE_LIMIT = 8; // 종류가 이보다 많으면 나머지는 접어 두고, 태그 추가 버튼으로 편다.
 
 // 매장 재고 화면
 export default function StockPage() {
   const { user } = useSession();
   const { data, error, reload } = useData("/api/stock");
   const [filter, setFilter] = useState(NO_FILTER);
+  const [addingWork, setAddingWork] = useState(false); // 작품 추가 칸이 열렸는지
+  const [allTypes, setAllTypes] = useState(false); // 접어 둔 종류까지 모두 폈는지
   const change = (values) => setFilter({ ...filter, ...values });
 
   const all = data?.stock ?? [];
@@ -35,6 +39,7 @@ export default function StockPage() {
   // 작품 버튼에는 내 작품이 나온다. 카드의 태그를 눌러 고른 작품도 함께 보여준다.
   const works = [...new Set([...(user?.works ?? []).map((work) => work.name), filter.work].filter(Boolean))];
   const goodsTypes = [...new Set(all.map((stock) => stock.series.goods_type))];
+  const shownTypes = goodsTypes.filter((name, i) => allTypes || i < GOODS_TYPE_LIMIT || name === filter.goodsType);
   const toOptions = (names) => [["", "전체"], ...names.map((name) => [name, name])];
   // 이미 고른 태그를 다시 누르면 풀린다.
   const toggle = (key, value) => change({ [key]: filter[key] === value ? "" : value });
@@ -52,18 +57,25 @@ export default function StockPage() {
           onChange={(text) => change({ text })}
         />
         <div className="mt-7 space-y-3 rounded-2xl bg-white p-4 sm:px-5">
-          {works.length > 0 && (
+          {(user || works.length > 0) && (
             <FilterRow label={user ? "내 작품" : "작품"}>
-              <Choices round options={toOptions(works)} selected={(v) => v === filter.work} onPick={(work) => change({ work })} />
+              <Choices round options={toOptions(works)} selected={(v) => v === filter.work} onPick={(work) => change({ work })}>
+                {user && <AddTagButton label="작품 추가" open={addingWork} onClick={() => setAddingWork(!addingWork)} />}
+              </Choices>
             </FilterRow>
           )}
+          {user && addingWork && <WorkPicker onRemoved={(name) => setFilter((now) => (now.work === name ? { ...now, work: "" } : now))} />}
           {goodsTypes.length > 0 && (
             <FilterRow label="종류">
               <Choices
-                options={toOptions(goodsTypes)}
+                options={toOptions(shownTypes)}
                 selected={(v) => v === filter.goodsType}
                 onPick={(goodsType) => change({ goodsType })}
-              />
+              >
+                {goodsTypes.length > GOODS_TYPE_LIMIT && (
+                  <AddTagButton label="종류 더 보기" open={allTypes} onClick={() => setAllTypes(!allTypes)} />
+                )}
+              </Choices>
             </FilterRow>
           )}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
