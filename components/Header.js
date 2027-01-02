@@ -10,6 +10,7 @@ import { getBrowserSupabase } from "@/lib/supabase-browser";
 const MENU = [
   ["/stock", "매장 재고"],
   ["/", "도감"],
+  ["/collection", "내 수집함"]
 ];
 
 export default function Header() {
@@ -33,7 +34,8 @@ export default function Header() {
         </Link>
         <nav className="order-last flex w-full gap-5 sm:order-none sm:w-auto sm:flex-1">
           {MENU.map(([href, name]) => {
-            const here = href === "/" ? pathname === "/" || pathname.startsWith("/series") : pathname.startsWith(href);
+            // 도감은 시리즈 화면까지, 재고는 올리기 화면까지 포함한다. 다른 사람의 수집함은 "내 수집함"이 아니다.
+            const here = pathname === href || pathname.startsWith({ "/": "/series", "/stock": "/stock/" }[href]);
             return (
               <Link
                 key={href}

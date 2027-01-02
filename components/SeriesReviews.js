@@ -102,7 +102,13 @@ function ReviewCard({ review, series, onEdit, onDelete }) {
       )}
       <div className="min-w-0 flex-1 py-0.5 text-sm">
         <p className={`flex flex-wrap items-center gap-x-2 text-sub ${review.mine ? "pr-24" : ""}`}>
-          <b className="font-semibold text-ink">{review.nickname}</b>
+          {review.collection_id ? (
+            <Link href={`/collection/${review.collection_id}`} className="font-semibold text-ink underline underline-offset-4">
+              {review.nickname}
+            </Link>
+          ) : (
+            <b className="font-semibold text-ink">{review.nickname}</b>
+          )}
           <span>{shortDate(writtenOn)}</span>
           {review.mine && (
             <span className="rounded-md border border-edge px-1.5 text-xs leading-[18px] font-medium text-ink">

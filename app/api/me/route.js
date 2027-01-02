@@ -1,4 +1,4 @@
-import { check, route } from "@/lib/route";
+import { check, readBody, route, UserError } from "@/lib/route";
 
 // GET /api/me : 로그인한 사람의 닉네임, 내 작품, 보유하거나 위시한 구성품, 등록한 시리즈. 로그인하지 않았으면 user가 null이다.
 export const GET = route(
@@ -6,7 +6,7 @@ export const GET = route(
     if (!userId) return { user: null };
     const [profile, marks, favorites, registered] = (
       await Promise.all([
-        db.from("profiles").select("id, nickname").eq("id", userId).maybeSingle(),
+        db.from("profiles").select("id, nickname, collection_public").eq("id", userId).maybeSingle(),
         db.from("user_items").select("item_id, status, wished, items(series(works(id, name)))"),
         db.from("favorite_works").select("hidden, works(id, name)"),
         db.from("series").select("id, works(id, name)").eq("created_by", userId),
@@ -31,3 +31,11 @@ export const GET = route(
   },
   { login: false }
 );
+
+// PUT /api/me : 내 수집함을 공개할지 바꾼다.
+export const PUT = route(async ({ db, userId, request }) => {
+  const { collection_public } = await readBody(request);
+  if (typeof collection_public !== "boolean") throw new UserError(400, "공개할지 골라 주세요.");
+  check(await db.from("profiles").update({ collection_public }).eq("id", userId));
+  return { id: userId };
+});
