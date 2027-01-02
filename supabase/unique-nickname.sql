@@ -15,20 +15,15 @@ language sql immutable set search_path = '' as $$
 $$;
 grant execute on function public.nickname_key to anon, authenticated;
 
--- 2. 이미 겹치는 닉네임 정리하기 -----------------------------------------
--- 카카오나 구글로 로그인하는 계정, 그중 가장 최근에 로그인한 계정만 닉네임을 그대로 쓴다.
--- 나머지는 '이름 없음'이 되고, 다음에 로그인하면 닉네임을 다시 정한다. 올린 재고와 후기는 그대로 남는다.
-update public.profiles set nickname = '이름 없음' where id in (
-  select id from (
-    select p.id, row_number() over (
-      partition by public.nickname_key(p.nickname)
-      order by exists (select 1 from auth.identities i where i.user_id = p.id and i.provider <> 'email') desc,
-        u.last_sign_in_at desc nulls last, p.id
-    ) as place
-    from public.profiles p join auth.users u on u.id = p.id
-    where p.nickname <> '이름 없음'
-  ) as same where place > 1
-);
+-- 2. 닉네임 모두 새로 정하기 --------------------------------------------
+-- 이미 겹치는 닉네임이 있어서, 처음 실행할 때만 모두 '이름 없음'으로 되돌린다. 다음에 들어오면 닉네임을 묻는 창이 뜬다.
+-- 재고와 후기 같은 기록은 그대로 남는다. 아래 3번이 이미 만들어져 있으면 되돌리지 않는다.
+do $$
+begin
+  if to_regclass('public.profiles_nickname_key') is null then
+    update public.profiles set nickname = '이름 없음' where nickname <> '이름 없음';
+  end if;
+end $$;
 
 -- 3. 겹치면 저장하지 않기 -------------------------------------------------
 -- 두 사람이 동시에 저장해도 한 명만 된다. '이름 없음'은 아직 닉네임을 정하지 않은 사람이라 여럿이어도 된다.
