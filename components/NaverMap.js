@@ -30,7 +30,8 @@ let loading = null;
 async function loadNaver() {
   if (!countOpen()) throw new Error("오늘은 지도를 더 열 수 없어요. 내일 다시 열 수 있어요.");
   loading ??= new Promise((resolve, reject) => {
-    window.onNaverMapReady = () => resolve(window.naver.maps);
+    // 네이버는 window.naver를 채우기 전에 이 함수를 부를 때가 있어서, 한 박자 뒤에 읽는다.
+    window.onNaverMapReady = () => setTimeout(() => resolve(window.naver.maps));
     const script = document.createElement("script");
     script.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${KEY}&callback=onNaverMapReady`;
     script.onerror = () => {
