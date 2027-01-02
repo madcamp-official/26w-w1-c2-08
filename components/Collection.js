@@ -6,6 +6,7 @@ import { useState } from "react";
 import ItemPicture from "@/components/ItemPicture";
 import ReviewForm from "@/components/ReviewForm";
 import { useSession } from "@/components/Session";
+import ShareSetting from "@/components/ShareSetting";
 import { cardLinkClass, EditDelete, linkCardClass } from "@/components/ui";
 import { request, useData } from "@/lib/client";
 import { collecting, wishes } from "@/lib/collection.mjs";
@@ -26,6 +27,7 @@ export default function Collection() {
 
   return (
     <>
+      <ShareSetting />
       <Section title="모으는 시리즈" count={mySeries.length} empty="아직 없어요. 시리즈 상세에서 가진 구성품을 눌러 보세요.">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {mySeries.map((series) => (

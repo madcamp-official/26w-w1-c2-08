@@ -102,7 +102,13 @@ function ReviewCard({ review, series, onEdit, onDelete }) {
       </div>
       <div className="min-w-0 flex-1 p-5">
         <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-sub">
-          <b className="font-semibold text-ink">{review.nickname}</b>
+          {review.collection_id ? (
+            <Link href={`/collection/${review.collection_id}`} className="font-semibold text-ink underline underline-offset-4">
+              {review.nickname}
+            </Link>
+          ) : (
+            <b className="font-semibold text-ink">{review.nickname}</b>
+          )}
           <span>{shortDate(writtenOn)}</span>
           {review.mine && (
             <span className="rounded-md border border-edge px-2 font-medium text-ink">{review.is_public ? "공개" : "나만 보기"}</span>
