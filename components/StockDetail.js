@@ -9,7 +9,7 @@ import { WholePhoto } from "@/components/PhotoViewer";
 import { useSession } from "@/components/Session";
 import { StockActions } from "@/components/StockCard";
 import { amountColor, seenColor } from "@/components/StockPhoto";
-import { buttonClass, Tag } from "@/components/ui";
+import { BackLink, buttonClass, Tag } from "@/components/ui";
 import { useData } from "@/lib/client";
 import { distance, distanceText } from "@/lib/distance.mjs";
 import { isOld, priceText, seenText, stockText } from "@/lib/format";
@@ -27,12 +27,7 @@ export default function StockDetail({ id }) {
 
   return (
     <>
-      <Link href="/stock" className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[15px] font-medium hover:bg-white active:scale-95">
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M15 5l-7 7l7 7" />
-        </svg>
-        매장 재고로
-      </Link>
+      <BackLink href="/stock">매장 재고로</BackLink>
       {!stock && <p className="mt-4">{error ?? "불러오는 중이에요."}</p>}
       {stock && (
         <div className="mt-3 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">

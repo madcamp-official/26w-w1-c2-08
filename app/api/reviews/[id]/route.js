@@ -1,5 +1,5 @@
 import { check, readBody, readId, removePhoto, route, UserError } from "@/lib/route";
-import { saveReview } from "@/lib/reviews";
+import { listReviews, saveReview } from "@/lib/reviews";
 
 // 내가 쓴 후기 하나를 찾는다. 남의 것이면 없는 것으로 본다.
 async function findMine(db, userId, id) {
@@ -9,6 +9,16 @@ async function findMine(db, userId, id) {
   if (!review) throw new UserError(404, "내가 쓴 후기가 아니에요.");
   return review;
 }
+
+// GET /api/reviews/번호 : 후기 하나. 다른 사람의 "나만 보기" 후기는 없는 것으로 나온다.
+export const GET = route(
+  async ({ db, userId, params }) => {
+    const [review] = await listReviews(db, userId, (q) => q.eq("id", readId(params.id)));
+    if (!review) throw new UserError(404, "지워졌거나 볼 수 없는 후기예요.");
+    return { review };
+  },
+  { login: false }
+);
 
 // PUT /api/reviews/번호 : 고치기
 export const PUT = route(async ({ db, userId, params, request }) => {

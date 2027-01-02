@@ -2,28 +2,26 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import ItemPicture from "@/components/ItemPicture";
-import { WholePhoto } from "@/components/PhotoViewer";
+import { ReviewerAvatar } from "@/components/Avatar";
 import ReviewForm from "@/components/ReviewForm";
-import { ReviewAuthor } from "@/components/SeriesReviews";
+import { ReviewPhoto } from "@/components/ReviewPhoto";
 import { useSession } from "@/components/Session";
-import { buttonClass, cardLinkClass, Choices, EditDelete, EmptyBox, Field, FilterRow, inputClass, linkCardClass, mainButtonClass, SearchInput, Tag } from "@/components/ui";
+import { buttonClass, cardLinkClass, Choices, EmptyBox, Field, FilterRow, inputClass, linkCardClass, mainButtonClass, SearchInput, Tag } from "@/components/ui";
 import { AddTagButton } from "@/components/WorkPicker";
-import { request, useData } from "@/lib/client";
-import { boughtText, normalize } from "@/lib/format";
+import { useData } from "@/lib/client";
+import { normalize, shortDate } from "@/lib/format";
 import { matchesPick } from "@/lib/search.mjs";
 
 const NO_FILTER = { text: "", work: "", goodsType: "" };
 const TAG_LIMIT = 8; // 작품이나 종류가 이보다 많으면 나머지는 접어 두고, 태그 추가 버튼으로 편다.
-const LONG_BODY = 90; // 이보다 긴 후기는 접어 두고 "더 보기"로 편다.
 
 // 구매 후기 화면: 모든 시리즈의 후기를 최근에 쓴 순서로 모아 본다. 다른 사람의 "나만 보기" 후기는 오지 않는다.
 export default function ReviewsPage() {
   const { user, ready, reloadUser, notify } = useSession();
   const { data, error, reload } = useData("/api/reviews");
-  const { data: seriesData } = useData("/api/series"); // 후기를 쓰고 고칠 때 구성품을 고르는 데 쓴다.
+  const { data: seriesData } = useData("/api/series"); // 후기를 쓸 때 시리즈와 구성품을 고르는 데 쓴다.
   const [filter, setFilter] = useState(NO_FILTER);
-  const [open, setOpen] = useState(null); // null: 닫힘, "new": 새로 쓰기, 번호: 그 후기 수정
+  const [writing, setWriting] = useState(false);
   const change = (values) => setFilter({ ...filter, ...values });
   // 이미 고른 태그를 다시 누르면 풀린다.
   const toggle = (key, value) => change({ [key]: filter[key] === value ? "" : value });
@@ -41,19 +39,9 @@ export default function ReviewsPage() {
 
   function saved(message) {
     notify(message);
-    setOpen(null);
+    setWriting(false);
     reload();
     reloadUser(); // 산 구성품이 보유로 바뀐다.
-  }
-
-  async function remove(review) {
-    try {
-      await request(`/api/reviews/${review.id}`, "DELETE");
-      notify("후기를 지웠어요. 보유 표시는 그대로 남아요.");
-      reload();
-    } catch (error) {
-      notify(error.message);
-    }
   }
 
   return (
@@ -63,8 +51,8 @@ export default function ReviewsPage() {
           <h1>구매 후기</h1>
           <p className="mt-1.5 text-sub">다른 팬이 산 굿즈를 구경해 보세요.</p>
         </div>
-        {user && open !== "new" && (
-          <button type="button" onClick={() => setOpen("new")} className={mainButtonClass}>
+        {user && !writing && (
+          <button type="button" onClick={() => setWriting(true)} className={mainButtonClass}>
             후기 쓰기
           </button>
         )}
@@ -75,7 +63,7 @@ export default function ReviewsPage() {
         )}
       </div>
 
-      {user && open === "new" && <NewReview seriesList={seriesData?.series ?? []} onSaved={saved} onClose={() => setOpen(null)} />}
+      {user && writing && <NewReview seriesList={seriesData?.series ?? []} onSaved={saved} onClose={() => setWriting(false)} />}
 
       {all.length > 0 && (
         <section aria-label="후기 거르기" className="mt-7">
@@ -101,26 +89,17 @@ export default function ReviewsPage() {
       )}
 
       {!data && <p className="mt-7 text-sub">{error ?? "불러오는 중이에요."}</p>}
-      {data && all.length === 0 && open !== "new" && <EmptyBox className="mt-7">아직 후기가 없어요. 첫 후기를 남겨 보세요.</EmptyBox>}
+      {data && all.length === 0 && !writing && <EmptyBox className="mt-7">아직 후기가 없어요. 첫 후기를 남겨 보세요.</EmptyBox>}
 
       <ul className="cards mt-5">
-        {shown.map((review) => {
-          const series = open === review.id && seriesData?.series.find((s) => s.id === review.series_id);
-          return series ? (
-            <li key={review.id} className="col-span-full">
-              <ReviewForm series={series} old={review} onSaved={saved} onClose={() => setOpen(null)} />
-            </li>
-          ) : (
-            <ReviewCard
-              key={review.id}
-              review={review}
-              onWork={() => toggle("work", review.series.works.name)}
-              onGoodsType={() => toggle("goodsType", review.series.goods_type)}
-              onEdit={() => setOpen(review.id)}
-              onDelete={() => remove(review)}
-            />
-          );
-        })}
+        {shown.map((review) => (
+          <ReviewCard
+            key={review.id}
+            review={review}
+            onWork={() => toggle("work", review.series.works.name)}
+            onGoodsType={() => toggle("goodsType", review.series.goods_type)}
+          />
+        ))}
       </ul>
     </main>
   );
@@ -174,38 +153,14 @@ function NewReview({ seriesList, onSaved, onClose }) {
   );
 }
 
-// 후기 카드. 카드를 누르면 시리즈 상세로 가고, 태그를 누르면 목록을 거른다.
-function ReviewCard({ review, onWork, onGoodsType, onEdit, onDelete }) {
-  const { series, items, body } = review;
-  const [full, setFull] = useState(false);
-  const long = body && (body.length > LONG_BODY || body.split("\n").length > 4);
-  const place = review.shop_name && [review.region, review.shop_name].filter(Boolean).join(" ");
-  const details = [boughtText(review), place].filter(Boolean).join(" · ");
+// 후기 카드. 카드를 누르면 후기 상세로 가고, 태그를 누르면 목록을 거른다. 맨 아래에 쓴 사람이 나온다.
+function ReviewCard({ review, onWork, onGoodsType }) {
+  const { series, body } = review;
+  const writtenOn = new Date(review.created_at).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
   return (
     <li className={`flex flex-col overflow-hidden rounded-2xl bg-white ${linkCardClass}`}>
-      <div className="relative flex h-44 shrink-0 items-center justify-center gap-2 overflow-hidden bg-photo">
-        {review.photo_url ? (
-          <WholePhoto url={review.photo_url} alt={`${series.name} 후기 사진`} />
-        ) : (
-          // 후기 사진이 없으면 산 구성품을 보여준다.
-          items
-            .slice(0, 3)
-            .map((item) => (
-              <ItemPicture
-                key={item.id}
-                name={item.name}
-                index={item.sort_order}
-                goodsType={series.goods_type}
-                photoPath={item.photo_path}
-                className={item.photo_path ? "h-24 w-auto max-w-[30%]" : "size-14 shrink-0"}
-              />
-            ))
-        )}
-        {!review.photo_url && items.some((item) => item.photo_path) && (
-          <p className="absolute top-2 left-2 rounded-md bg-white/90 px-1.5 text-xs leading-5 font-medium">도감 사진</p>
-        )}
-      </div>
-      <div className="flex flex-1 flex-col px-3 pt-2.5 pb-3 text-sm">
+      <ReviewPhoto review={review} className="h-44" pictureClassName="h-24" />
+      <div className="flex flex-1 flex-col px-3 pt-2.5 text-sm">
         <div className="flex flex-wrap gap-1">
           <Tag onClick={onWork}>{series.works.name}</Tag>
           <Tag round onClick={onGoodsType}>
@@ -213,30 +168,18 @@ function ReviewCard({ review, onWork, onGoodsType, onEdit, onDelete }) {
           </Tag>
         </div>
         <h2 className="mt-1.5 text-base leading-[22px] wrap-anywhere">
-          <Link href={`/series/${review.series_id}`} className={cardLinkClass}>
+          <Link href={`/reviews/${review.id}`} className={cardLinkClass}>
             {series.name}
           </Link>
         </h2>
-        <p className="text-[13px] text-sub">{items.map((item) => item.name).join(", ")}</p>
-        {body && <p className={`mt-1.5 text-[15px] whitespace-pre-line wrap-anywhere ${long && !full ? "line-clamp-4" : ""}`}>{body}</p>}
-        {long && (
-          <button
-            type="button"
-            aria-expanded={full}
-            onClick={() => setFull(!full)}
-            className="relative z-10 -ml-1.5 min-h-8 w-fit cursor-pointer rounded-md px-1.5 font-medium text-sub hover:bg-bg active:scale-95"
-          >
-            {full ? "접기" : "더 보기"}
-          </button>
-        )}
-        <div className="mt-auto pt-2 text-[13px]">
-          {details && <p className="text-sub">{details}</p>}
-          <ReviewAuthor review={review} />
-          {review.mine && (
-            <div className="-mr-2.5 ml-auto w-fit">
-              <EditDelete onEdit={onEdit} onDelete={onDelete} />
-            </div>
-          )}
+        <p className="text-[13px] text-sub">{review.items.map((item) => item.name).join(", ")}</p>
+        {body && <p className="mt-1.5 line-clamp-3 text-[15px] whitespace-pre-line wrap-anywhere">{body}</p>}
+        <div className="mt-auto pt-2.5">
+          <div className="flex items-center gap-2 border-t border-track py-2">
+            <ReviewerAvatar review={review} />
+            <b className="min-w-0 flex-1 truncate font-semibold">{review.nickname}</b>
+            <span className="shrink-0 text-[13px] text-sub">{review.is_public ? shortDate(writtenOn) : "나만 보기"}</span>
+          </div>
         </div>
       </div>
     </li>

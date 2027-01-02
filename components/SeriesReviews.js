@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { ReviewerAvatar } from "@/components/Avatar";
 import ItemPicture from "@/components/ItemPicture";
 import PhotoViewer from "@/components/PhotoViewer";
 import ReviewForm from "@/components/ReviewForm";
@@ -69,11 +70,12 @@ export default function SeriesReviews({ series, onSaved }) {
   );
 }
 
-// 쓴 사람, 쓴 날, 내 후기면 공개 여부. 수집함을 공개한 사람이면 이름을 눌러 수집함으로 간다.
-export function ReviewAuthor({ review, className = "" }) {
+// 쓴 사람의 프로필 사진과 이름, 쓴 날, 내 후기면 공개 여부. 수집함을 공개한 사람이면 이름을 눌러 수집함으로 간다.
+export function ReviewAuthor({ review, className = "", avatarClassName = "size-6" }) {
   const writtenOn = new Date(review.created_at).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
   return (
     <p className={`flex flex-wrap items-center gap-x-2 text-sub ${className}`}>
+      <ReviewerAvatar review={review} className={avatarClassName} />
       {review.collection_id ? (
         <Link href={`/collection/${review.collection_id}`} className="relative z-10 font-semibold text-ink underline underline-offset-4">
           {review.nickname}

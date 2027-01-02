@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import ProfileButton from "@/components/ProfileButton";
 import { useSession } from "@/components/Session";
 import { mainButtonClass } from "@/components/ui";
 import { getBrowserSupabase } from "@/lib/supabase-browser";
@@ -35,8 +36,8 @@ export default function Header() {
         </Link>
         <nav className="order-last flex w-full gap-5 sm:order-none sm:w-auto sm:flex-1">
           {MENU.map(([href, name]) => {
-            // 도감은 시리즈 화면까지, 재고는 올리기 화면까지 포함한다. 다른 사람의 수집함은 "내 수집함"이 아니다.
-            const here = pathname === href || pathname.startsWith({ "/": "/series", "/stock": "/stock/" }[href]);
+            // 도감은 시리즈 화면까지, 재고와 구매 후기는 그 아래 화면까지 포함한다. 다른 사람의 수집함은 "내 수집함"이 아니다.
+            const here = pathname === href || pathname.startsWith({ "/": "/series", "/stock": "/stock/", "/reviews": "/reviews/" }[href]);
             return (
               <Link
                 key={href}
@@ -57,7 +58,7 @@ export default function Header() {
           )}
           {user && (
             <>
-              <span className="max-w-24 truncate text-sm text-sub sm:max-w-40">{user.nickname} 님</span>
+              <ProfileButton />
               <button onClick={logout} className="cursor-pointer py-2 font-medium whitespace-nowrap">
                 로그아웃
               </button>
