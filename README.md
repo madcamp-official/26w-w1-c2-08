@@ -254,7 +254,7 @@ flowchart TD
 
 | 테이블명 | 설명 |
 |---|---|
-| profiles | 닉네임, 프로필 사진, 수집함 공개 여부. 로그인 정보는 Supabase Auth가 따로 관리한다 |
+| profiles | 닉네임, 프로필 사진, 수집함 공개 여부. 닉네임은 공백, 보이지 않는 글자, 영어 대소문자만 다르면 같은 것으로 보고 막는다. 로그인 정보는 Supabase Auth가 따로 관리한다 |
 | works | 작품 이름과 분류(애니/만화/게임/기타) |
 | series | 굿즈 시리즈의 이름, 종류, 1개 가격, 도감 사진 |
 | items | 시리즈에 들어 있는 구성품의 이름, 순서, 사진 |
@@ -426,7 +426,7 @@ create table island_names (
 
 Node.js와 Supabase 프로젝트가 필요하다.
 
-1. Supabase의 SQL Editor에서 `supabase` 폴더의 파일을 `schema.sql`, `seed.sql`, `reviews-and-photos.sql`, `keep-wish.sql`, `create-series.sql`, `edit-series.sql`, `hide-works.sql`, `add-shops.sql`, `profile-photos.sql`, `game.sql`(예정) 순서로 한 번씩 실행한다. `seed.sql`은 연습용 예시 데이터라 건너뛰어도 된다.
+1. Supabase의 SQL Editor에서 `supabase` 폴더의 파일을 `schema.sql`, `seed.sql`, `reviews-and-photos.sql`, `keep-wish.sql`, `create-series.sql`, `edit-series.sql`, `hide-works.sql`, `add-shops.sql`, `profile-photos.sql`, `game.sql`, `unique-nickname.sql` 순서로 한 번씩 실행한다. `seed.sql`은 연습용 예시 데이터라 건너뛰어도 된다.
 2. 아래 "로그인 설정"을 한다.
 3. 아래 명령을 실행한다.
 
