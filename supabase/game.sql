@@ -36,7 +36,7 @@ create table if not exists public.conquests (
   created_at timestamptz not null default now()
 );
 
--- 정복된 섬에 투자했던 사람들. won은 이긴 팀에 투자했는지, seen은 정복 팝업을 봤는지이다.
+-- 정복된 섬에 투자했던 사람들. won은 정복자인지(이긴 팀에서 가장 많이 투자한 한 명), seen은 정복 팝업을 봤는지이다.
 create table if not exists public.conquest_players (
   conquest_id bigint not null references public.conquests (id) on delete cascade,
   user_id uuid not null references public.profiles (id) on delete cascade,
@@ -133,7 +133,8 @@ language sql stable security definer set search_path = '' as $$
     - (select coalesce(sum(points), 0) from public.investments where user_id = p_user))::integer
 $$;
 
--- 섬마다 정복에 필요한 점수. lib/islands.js의 칸 수 × 10과 같아야 한다.
+-- 섬마다 정복에 필요한 점수. 순서대로 섬 1, 2, 3, 4, 5이고, 칸 수 × 10이다.
+-- 바꾸려면 숫자만 고치고 이 함수를 다시 실행한다. 화면은 여기서 읽어 가서 다시 배포하지 않아도 된다.
 create or replace function public.island_goal(p_island integer) returns integer
 language sql immutable set search_path = '' as $$
   select (array[370, 240, 200, 180, 120])[p_island]
@@ -162,6 +163,7 @@ revoke execute on function public.game_earned, public.game_left, public.island_g
 create or replace function public.game_status() returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
+    'goals', (select jsonb_object_agg(n, public.island_goal(n)) from generate_series(1, 5) n),
     -- 팀마다 몇 명인지
     'people', (select coalesce(jsonb_agg(p), '[]') from (
       select work_id, count(*) as people from public.game_players group by work_id) p),
@@ -181,6 +183,8 @@ language sql stable security definer set search_path = '' as $$
     -- 아직 못 본 정복 소식. count는 그때까지의 내 정복 횟수이다.
     'news', (select coalesce(jsonb_agg(w order by w.id), '[]') from (
       select c.id, c.island, c.work_id, p.refund, p.won,
+        (select f.nickname from public.conquest_players q join public.profiles f on f.id = q.user_id
+          where q.conquest_id = c.id and q.won) as conqueror,
         (select count(*) from public.conquest_players q where q.user_id = p.user_id and q.won and q.conquest_id <= c.id) as count
       from public.conquest_players p join public.conquests c on c.id = p.conquest_id
       where p.user_id = auth.uid() and not p.seen) w)
@@ -196,6 +200,7 @@ declare
   v_work_id bigint;
   v_id bigint;
   v_conquest_id bigint;
+  v_conqueror uuid;
 begin
   -- for update: 버튼을 빠르게 두 번 눌러도 차례로 처리해서, 가진 것보다 많이 쓸 수 없다.
   select work_id into v_work_id from public.game_players where user_id = auth.uid() for update;
@@ -212,9 +217,11 @@ begin
   if (select sum(points) from public.investments where island = p_island and work_id = v_work_id and conquest_id is null)
     >= public.island_goal(p_island) then
     insert into public.conquests (island, work_id) values (p_island, v_work_id) returning id into v_conquest_id;
-    -- 투자한 모두가 30%를 돌려받고, 이긴 팀에 투자한 사람은 정복 횟수가 하나 늘어난다.
+    -- 정복자는 이긴 팀의 섬 대장, 곧 그 섬에 가장 많이 투자한 한 명이다.
+    select k.user_id into v_conqueror from public.island_captains() k where k.island = p_island and k.work_id = v_work_id;
+    -- 투자한 모두가 30%를 돌려받고, 정복 횟수는 정복자만 하나 늘어난다.
     insert into public.conquest_players (conquest_id, user_id, points, refund, won)
-    select v_conquest_id, user_id, sum(points), floor(sum(points) * 0.3), bool_or(work_id = v_work_id)
+    select v_conquest_id, user_id, sum(points), floor(sum(points) * 0.3), user_id = v_conqueror
     from public.investments where island = p_island and conquest_id is null group by user_id;
     update public.investments set conquest_id = v_conquest_id where island = p_island and conquest_id is null;
     update public.island_names set ended_at = now() where island = p_island and ended_at is null;

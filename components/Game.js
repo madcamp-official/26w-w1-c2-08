@@ -14,7 +14,7 @@ import TitleTag from "@/components/TitleTag";
 import { buttonClass, Choices, mainButtonClass } from "@/components/ui";
 import { request, useData } from "@/lib/client";
 import { canInvest } from "@/lib/game.mjs";
-import { ETC_COLOR, islandGoal, teamColors } from "@/lib/islands";
+import { ETC_COLOR, teamColors } from "@/lib/islands";
 
 const AMOUNTS = [10, 20, 30, 50]; // 한 번에 투자할 수 있는 포인트
 const RULES = [
@@ -70,7 +70,7 @@ function GameBoard() {
           key={`news-${news.id}`}
           news={news}
           color={colors[news.work_id]}
-          goal={islandGoal(news.island)}
+          goal={islands.find((one) => one.id === news.island).goal}
           onSeen={() => {
             setSeen([...seen, news.id]);
             reload();
@@ -131,7 +131,7 @@ function GameBoard() {
           </dl>
           <p className="border-t border-mute pt-2.5 text-sm text-sub">
             하루에 100포인트까지 받아요. 같은 매장의 같은 시리즈는 하루에 한 번만 세고, 글을 지우면 포인트도 빠져요. 
-            한 팀이 목표 점수를 채우면 섬을 정복해요. 그러면 섬은 처음으로 돌아가고, 투자한 모두가 30%를 돌려받아요.
+            한 팀이 목표 점수를 채우면 섬을 정복해요. 이긴 팀에서 가장 많이 투자한 한 명이 정복자가 돼요. 섬은 처음으로 돌아가고, 투자한 모두가 30%를 돌려받아요.
           </p>
         </section>
         <Ranks teams={teams} colors={colors} myTeamId={me?.work_id} />
